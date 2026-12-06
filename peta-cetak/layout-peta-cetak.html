@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Layout Peta Cetak</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:ital,wght@0,400;0,600;0,800;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE printed village tourism map, A2 landscape, read standing in front of a signboard
+   IDEA a classic topographic sheet: map field with graticule, sidebar legend, index of places, QR block
+   PICTURE the village map itself, 392 mm square, relief + contours + roads + numbered destinations
+   COLOUR land relief ramp, contour brown #a8551b, ink #13242e, water #3f8fc0, accent magenta #d6127e
+   TYPE Overpass 800 + Overpass
+   LAYOUT map square left, 160 mm sidebar right: title, legend, list, QR; footer line under both */
+@page{size:594mm 420mm;margin:0}
+:root{--alam:#2f7d4f;--sej:#b5452a;--agro:#a87508;--ink:#13242e;--mute:#55646b;--sel:#d6127e}
+html,body{margin:0;background:#fff}
+body{width:594mm;height:420mm;overflow:hidden;font-family:Overpass,system-ui,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+svg{display:block;width:594mm;height:420mm}
+text{font-family:Overpass,system-ui,sans-serif;fill:var(--ink)}
+.halo{paint-order:stroke;stroke:#fff;stroke-width:1.1px;stroke-linejoin:round}
+</style>
+</head>
+<body>
+<svg id="sheet" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 594 420"></svg>
+<script>
+{
+/* ============ DATA DESA: ganti bagian ini dengan data asli ============ */
+const DESA={nama:'Sukamaju',wilayah:'Kecamatan Contoh, Kabupaten Contoh'};
+// Kategori destinasi
+const KAT={
+  alam:{n:'Wisata alam',c:'var(--alam)'},
+  sejarah:{n:'Sejarah & budaya',c:'var(--sej)'},
+  agro:{n:'Agro & kerajinan',c:'var(--agro)'}
+};
+// foto: isi nama file, misalnya 'foto/curug.jpg'. Kalau kosong, tampil ilustrasi.
+const DEST=[
+ {id:'curug-watu-lawang',nama:'Curug Watu Lawang',kat:'alam',art:'curug',lat:-7.29274,lng:110.10366,jalan:'Makadam, lalu setapak 250 m',kendaraan:'Mobil & motor sampai parkir',jam:'07.00–17.00',tiket:'Rp5.000',foto:'',
+  sejarah:['Watu Lawang berarti "batu pintu". Warga menamai air terjun ini dari dua tebing batu yang mengapit aliran air seperti kusen pintu.','Menurut cerita turun-temurun, jalur ke curug dulu dipakai pencari kayu menuju hutan di lereng atas. Sejak 2019 pemuda desa membuka jalur setapak dan area parkir, dan curug mulai dikunjungi wisatawan dari luar desa.']},
+ {id:'bukit-pandang-sari',nama:'Bukit Pandang Sari',kat:'alam',art:'bukit',lat:-7.2967,lng:110.1102,jalan:'Setapak menanjak ±1 km',kendaraan:'Jalan kaki dari pos jaga',jam:'05.00–18.00',tiket:'Rp3.000',foto:'',
+  sejarah:['Puncak tertinggi di wilayah desa. Dulu para petani naik ke sini untuk membaca arah angin dan awan sebelum menentukan waktu tanam.','Gardu pandang di puncak dibangun warga secara gotong royong. Saat cerah, matahari terbit terlihat dari balik bukit di sebelah timur.']},
+ {id:'situs-watu-gong',nama:'Situs Watu Gong',kat:'sejarah',art:'situs',lat:-7.2916,lng:110.0979,jalan:'Cor beton',kendaraan:'Mobil kecil & motor',jam:'08.00–16.00',tiket:'Gratis',foto:'',
+  sejarah:['Kumpulan batu tegak dan satu batu bulat pipih yang berbunyi seperti gong bila dipukul. Warga menduga situs ini peninggalan tradisi megalitik.','Setiap tahun warga menggelar sedekah bumi di halaman situs sebagai ungkapan syukur atas hasil panen.']},
+ {id:'makam-ki-ageng-wiryo',nama:'Makam Ki Ageng Wiryo',kat:'sejarah',art:'makam',lat:-7.2994,lng:110.0922,jalan:'Gang cor beton',kendaraan:'Motor; mobil parkir di jalan raya',jam:'Setiap hari, izin juru kunci',tiket:'Seikhlasnya',foto:'',
+  sejarah:['Menurut cerita lisan, Ki Ageng Wiryo adalah tokoh yang membuka hutan dan mendirikan permukiman pertama yang kini menjadi Desa Sukamaju.','Tradisi nyadran digelar di makam ini setiap bulan Ruwah. Warga dari desa sekitar ikut datang membawa tenong berisi makanan.']},
+ {id:'sentra-anyaman-bambu',nama:'Sentra Anyaman Bambu',kat:'agro',art:'anyaman',lat:-7.30315,lng:110.0970,jalan:'Aspal',kendaraan:'Mobil, bus kecil & motor',jam:'08.00–15.00',tiket:'Gratis; kelas menganyam Rp25.000',foto:'',
+  sejarah:['Kerajinan anyaman bambu ditekuni warga sejak 1970-an. Bahannya bambu apus yang tumbuh di tepi sungai desa.','Pengunjung bisa melihat proses membelah, meraut, dan menganyam, lalu mencoba membuat tampah kecil sendiri.']},
+ {id:'embung-tirta-asri',nama:'Embung Tirta Asri',kat:'alam',art:'embung',lat:-7.2964,lng:110.0904,jalan:'Tanah dipadatkan',kendaraan:'Motor; mobil saat kemarau',jam:'06.00–18.00',tiket:'Gratis',foto:'',
+  sejarah:['Embung ini dibangun untuk menampung air hujan dan mengairi sawah saat kemarau.','Pada sore hari tanggul embung ramai dipakai warga untuk bersantai dan memancing.']},
+ {id:'kebun-kopi-lereng-sari',nama:'Kebun Kopi Lereng Sari',kat:'agro',art:'kebun',lat:-7.2958,lng:110.0958,jalan:'Cor beton',kendaraan:'Mobil kecil & motor',jam:'08.00–16.00',tiket:'Paket petik kopi Rp20.000',foto:'',
+  sejarah:['Kopi robusta di lereng ini mulai ditanam warga di sela pohon albasia. Kelompok tani kini menyangrai dan mengemas kopinya sendiri.','Saat panen raya, sekitar Juni sampai Agustus, pengunjung bisa ikut memetik dan mencicipi kopi langsung dari kebun.']}
+];
+const FKAT={balai:'Kantor desa',masjid:'Tempat ibadah',sekolah:'Sekolah',sehat:'Layanan kesehatan',pasar:'Pasar',parkir:'Parkir',toilet:'Toilet umum'};
+const FAS=[
+ {nama:'Balai Desa',jenis:'balai',lat:-7.30135,lng:110.0946,ket:'Pusat informasi wisata, Senin–Jumat 08.00–15.00'},
+ {nama:'Masjid Al-Ikhlas',jenis:'masjid',lat:-7.3030,lng:110.0931,ket:'Terbuka untuk pengunjung'},
+ {nama:'SD Negeri Sukamaju',jenis:'sekolah',lat:-7.30375,lng:110.0910,ket:'Sekolah dasar'},
+ {nama:'Polindes',jenis:'sehat',lat:-7.3006,lng:110.0961,ket:'Bidan desa, P3K'},
+ {nama:'Pasar Desa',jenis:'pasar',lat:-7.3078,lng:110.0937,ket:'Ramai pada hari pasaran'},
+ {nama:'Parkir Curug',jenis:'parkir',lat:-7.2940,lng:110.10444,ket:'Muat ±15 mobil'},
+ {nama:'Pos Jaga & Toilet Bukit',jenis:'toilet',lat:-7.3030,lng:110.1090,ket:'Titik awal pendakian Bukit Pandang Sari'}
+];
+// Geometri contoh (koordinat relatif 0–1). Untuk data asli, ganti dengan GeoJSON hasil survei / tracing.
+const S=-7.315,W=110.085,SPAN=.03;
+const JK={
+  aspal:{n:'Jalan aspal',c:'#d1453b',w:5,info:'Bisa dilalui mobil, bus kecil, dan motor'},
+  cor:{n:'Jalan cor beton',c:'#e38b2c',w:4,info:'Bisa dilalui mobil kecil dan motor'},
+  tanah:{n:'Jalan makadam / tanah',c:'#8a5a2b',w:3,d:'7 5',info:'Motor; licin saat hujan'},
+  setapak:{n:'Jalan setapak',c:'#5b3d24',w:2.5,d:'1 6',info:'Hanya bisa dilalui jalan kaki'}
+};
+const JALAN=[
+ {k:'aspal',nama:'Jalan Raya Desa',p:[[0,.38],[.15,.40],[.32,.43],[.45,.44],[.62,.42],[.8,.38],[1,.34]]},
+ {k:'aspal',nama:'Jalan Pasar',p:[[.32,.43],[.31,.33],[.29,.24],[.27,0]]},
+ {k:'cor',nama:'Jalan Lereng Kopi',p:[[.32,.43],[.34,.55],[.38,.66],[.42,.76],[.43,.78]]},
+ {k:'cor',nama:'Gang Makam',p:[[.24,.415],[.24,.52]]},
+ {k:'tanah',nama:'Jalan Curug',p:[[.62,.42],[.66,.52],[.665,.64],[.648,.70]]},
+ {k:'tanah',nama:'Jalan Embung',p:[[.15,.40],[.16,.5],[.18,.6]]},
+ {k:'setapak',nama:'Jalur Curug',p:[[.648,.70],[.635,.72],[.622,.742]]},
+ {k:'setapak',nama:'Jalur Pendakian Bukit',p:[[.8,.38],[.84,.46],[.82,.54],[.84,.61]]}
+];
+const SUNGAI=[[.55,1],[.6,.86],[.62,.74],[.56,.6],[.5,.48],[.44,.38],[.34,.3],[.22,.2],[.1,.12],[0,.08]];
+const BATAS=[[.03,.05],[.3,.02],[.62,.06],[.95,.12],[.97,.5],[.93,.9],[.6,.97],[.25,.95],[.04,.7],[.02,.35]];
+/* ============ akhir data ============ */
+
+const QR=["11111110000100100011101111100010001111111", "10000010100010110110010100000110101000001", "10111010111101000111011101001011001011101", "10111010101001111110110010001011001011101", "10111010110111000101011000000110001011101", "10000010111101100001111111101100101000001", "11111110101010101010101010101010101111111", "00000000000100010000001110011000100000000", "00100111110100101010001011000001010111110", "10111000000100001010100001011001101100111", "00101011010110010111100111010011000111101", "00101100101100000001010101101001111101011", "00011011000011110100001001011010011100010", "10111101011011011001011100101100000101011", "01000110000100101111011100101111011000001", "00011100100101100000010100011010011101010", "00011010100001011001001101100001111001001", "00011001011111111001011001111001011101001", "11011010101001001010010101110111010111101", "11110101101111100100110111001010010001010", "11100010010001010110001100011111001101000", "00111101010000100000001100110011111001001", "11100010010100000110010100110011101101101", "11101001010010011000101110111010010101010", "00111110011110110001001111001000101101011", "01010000100001001011000100011111011101001", "11111011101111100111010010111001011011101", "00101000000100101000000101110001100111010", "00111011110000011000111110110000111100011", "00011101101010110101100100000100100101101", "11111110010100110110000001110000110100001", "00000101100000100001110100000001101110000", "11101010000100011101011100011000111111011", "00000000101101000011100110111110100010001", "11111110110000110101110010111000101010111", "10000010101000010001001010101101100010001", "10111010001101011100110110111101111111011", "10111010011000000100001100111101100110111", "10111010110101100001110010010111110010111", "10000010000010010101101101000010110001000", "11111110011110000101000001001000111011001"];
+const URL_WEB='rcyber-go.github.io/peta-desa-interaktif';
+const PW=594,PH=420,MX=14,MY=14,MS=392,SX=422,SW=158;
+const X=lng=>MX+(lng-W)/SPAN*MS, Y=lat=>MY+(1-(lat-S)/SPAN)*MS;
+const XU=u=>MX+u*MS, YV=v=>MY+(1-v)*MS;
+const f2=n=>n.toFixed(2);
+const fmt=n=>n.toLocaleString('id-ID');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const COL={alam:'#2f7d4f',sejarah:'#b5452a',agro:'#a87508'};
+
+// ---- ketinggian (sama dengan website) ----
+const dseg=(u,v,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((u-a[0])*dx+(v-a[1])*dy)/(dx*dx+dy*dy)));return Math.hypot(u-a[0]-t*dx,v-a[1]-t*dy)};
+const distR=(u,v)=>{let m=9;for(let k=1;k<SUNGAI.length;k++)m=Math.min(m,dseg(u,v,SUNGAI[k-1],SUNGAI[k]));return m};
+const Gs=(u,v,a,b,s)=>Math.exp(-((u-a)**2+(v-b)**2)/(2*s*s));
+const H=(u,v)=>{const d=distR(u,v);return 360+110*v+40*u+470*Gs(u,v,.86,.64,.17)+230*Gs(u,v,.18,.86,.13)+90*Gs(u,v,.45,.85,.12)+16*Math.sin(u*13+v*5)+11*Math.sin(v*17-u*7)-55*Math.exp(-(d*d)/(2*.03*.03))};
+const uv=(lat,lng)=>[(lng-W)/SPAN,(lat-S)/SPAN];
+
+// relief raster
+const M=900,N1=M+1,g=new Float32Array(N1*N1);
+for(let j=0;j<N1;j++)for(let i=0;i<N1;i++)g[j*N1+i]=H(i/M,j/M);
+const gv=(i,j)=>g[j*N1+i];
+const RAMP=[[350,[214,230,196]],[500,[232,236,200]],[650,[240,228,190]],[800,[226,204,164]],[960,[204,176,140]]];
+const ramp=h=>{if(h<=RAMP[0][0])return RAMP[0][1];for(let k=1;k<RAMP.length;k++){const[a,ca]=RAMP[k-1],[b,cb]=RAMP[k];if(h<=b){const t=(h-a)/(b-a);return ca.map((x,n)=>x+(cb[n]-x)*t)}}return RAMP[RAMP.length-1][1]};
+const cvs=document.createElement('canvas');cvs.width=cvs.height=M;
+const ctx=cvs.getContext('2d'),img=ctx.createImageData(M,M);
+const cell=SPAN*111000/M,SXl=-.5,SYl=.5,SZl=.7,SN=Math.hypot(SXl,SYl,SZl);
+for(let py=0;py<M;py++)for(let px=0;px<M;px++){
+  const j=M-1-py,h=gv(px,j),sx=(gv(px+1,j)-h)/cell*1.5,sy=(gv(px,j+1)-h)/cell*1.5;
+  const sh=(-sx*SXl-sy*SYl+SZl)/(Math.hypot(sx,sy,1)*SN),k=.5+.65*sh,c=ramp(h),o=(py*M+px)*4;
+  img.data[o]=Math.min(255,c[0]*k);img.data[o+1]=Math.min(255,c[1]*k);img.data[o+2]=Math.min(255,c[2]*k);img.data[o+3]=255;
+}
+ctx.putImageData(img,0,0);
+
+// contours (vector)
+const C=360,TB={1:['lb'],2:['br'],3:['lr'],4:['tr'],5:['lb','tr'],6:['bt'],7:['lt'],8:['lt'],9:['bt'],10:['lt','br'],11:['tr'],12:['lr'],13:['br'],14:['lb']};
+const cg=(i,j)=>H(i/C,j/C);const cgrid=[];for(let j=0;j<=C;j++){const r=new Float32Array(C+1);for(let i=0;i<=C;i++)r[i]=cg(i,j);cgrid.push(r)}
+let dMin='',dMaj='';
+for(let L=375;L<1000;L+=25){
+  let d='';
+  for(let j=0;j<C;j++)for(let i=0;i<C;i++){
+    const bl=cgrid[j][i],br=cgrid[j][i+1],tr=cgrid[j+1][i+1],tl=cgrid[j+1][i];
+    const c=(tl>L)*8+(tr>L)*4+(br>L)*2+(bl>L)*1;if(!c||c===15)continue;
+    const P=e=>e==='b'?[i+(L-bl)/(br-bl),j]:e==='r'?[i+1,j+(L-br)/(tr-br)]:e==='t'?[i+(L-tl)/(tr-tl),j+1]:[i,j+(L-bl)/(tl-bl)];
+    for(const s of TB[c]){const a=P(s[0]),b=P(s[1]);d+=`M${f2(XU(a[0]/C))} ${f2(YV(a[1]/C))}L${f2(XU(b[0]/C))} ${f2(YV(b[1]/C))}`}
+  }
+  if(L%100===0)dMaj+=d;else dMin+=d;
+}
+// puncak
+const peak=(u0,u1,v0,v1)=>{let best=[0,0,-1];for(let j=Math.round(v0*M);j<=v1*M;j+=3)for(let i=Math.round(u0*M);i<=u1*M;i+=3){const h=gv(i,j);if(h>best[2])best=[i/M,j/M,h]}return best};
+const PEAKS=[peak(.6,1,.4,.9),peak(0,.35,.65,1)];
+
+const pts=a=>a.map(([u,v])=>`${f2(XU(u))},${f2(YV(v))}`).join(' ');
+const pathUV=a=>'M'+a.map(([u,v])=>`${f2(XU(u))} ${f2(YV(v))}`).join('L');
+
+// ---- simbol ----
+const GLY={
+  balai:'<path d="M8 2 1.5 7.5H3V14h10V7.5h1.5z"/>',
+  masjid:'<path d="M3 14V9.5a5 5 0 0 1 10 0V14z"/><rect x="7.3" y="1.5" width="1.4" height="3.5"/>',
+  sekolah:'<path d="M8 2 1 5.5 8 9l7-3.5z"/><path d="M4 8v3.5c2 1.8 6 1.8 8 0V8L8 10z"/>',
+  sehat:'<path d="M6 2h4v4h4v4h-4v4H6v-4H2V6h4z"/>',
+  pasar:'<path d="M1.5 3h13l-1 4h-11z"/><path d="M3 8h10v6H3z"/>',
+  parkir:'<text x="8" y="12.6" text-anchor="middle" font-size="12" font-weight="800" style="fill:#fff">P</text>',
+  toilet:'<text x="8" y="11.4" text-anchor="middle" font-size="8" font-weight="800" style="fill:#fff">WC</text>'
+};
+const facSym=(j,x,y,s=5.2)=>`<g transform="translate(${f2(x-s/2)} ${f2(y-s/2)})"><rect width="${s}" height="${s}" rx="${s*.22}" fill="#2a3a42" stroke="#fff" stroke-width="${s*.12}"/><g transform="translate(${s*.14} ${s*.14}) scale(${s*.72/16})" fill="#fff">${GLY[j]}</g></g>`;
+const pin=(n,x,y,c,r=3.6)=>`<g><circle cx="${f2(x)}" cy="${f2(y+.35)}" r="${r}" fill="#000" opacity=".25"/><circle cx="${f2(x)}" cy="${f2(y)}" r="${r}" fill="${c}" stroke="#fff" stroke-width=".8"/><text x="${f2(x)}" y="${f2(y+1.45)}" text-anchor="middle" font-size="4.1" font-weight="800" style="fill:#fff">${n}</text></g>`;
+const RS={
+  aspal:{c:'#d1453b',w:1.5,cas:2.2},
+  cor:{c:'#e38b2c',w:1.15,cas:1.85},
+  tanah:{c:'#8a5a2b',w:.8,d:'2.2 1.5'},
+  setapak:{c:'#5b3d24',w:.6,d:'.25 1.3',cap:'round'}
+};
+const roadLine=(k,x1,y1,x2,y2)=>{const r=RS[k];return (r.cas?`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#fff" stroke-width="${r.cas}"/>`:'')+`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${r.c}" stroke-width="${r.w}" ${r.d?`stroke-dasharray="${r.d}" stroke-linecap="${r.cap||'butt'}"`:'stroke-linecap="round"'}/>`};
+
+// ---- label destinasi: [anchor, dx, dy] ----
+const LBL={'curug-watu-lawang':['end',-5.2,1.4],'bukit-pandang-sari':['start',5.2,1.4],'situs-watu-gong':['start',5.2,1.4],'makam-ki-ageng-wiryo':['end',-5.2,1.4],'sentra-anyaman-bambu':['start',4.6,6.2],'embung-tirta-asri':['end',-5.2,1.4],'kebun-kopi-lereng-sari':['start',5.2,1.4]};
+
+let s='';
+s+=`<defs><clipPath id="clip"><rect x="${MX}" y="${MY}" width="${MS}" height="${MS}"/></clipPath>
+<linearGradient id="rampg"><stop offset="0" stop-color="#d6e6c4"/><stop offset=".25" stop-color="#e8ecc8"/><stop offset=".5" stop-color="#f0e4be"/><stop offset=".75" stop-color="#e2cca4"/><stop offset="1" stop-color="#ccb08c"/></linearGradient>
+<path id="riverlbl" d="${pathUV(SUNGAI.slice().reverse().slice(1,5))}"/>
+<path id="roadlbl" d="${pathUV(JALAN[0].p.slice(0,4))}"/></defs>`;
+s+=`<rect width="${PW}" height="${PH}" fill="#fff"/>`;
+// map field
+s+=`<g clip-path="url(#clip)">`;
+s+=`<image href="${cvs.toDataURL('image/png')}" x="${MX}" y="${MY}" width="${MS}" height="${MS}" preserveAspectRatio="none"/>`;
+s+=`<path d="${dMin}" fill="none" stroke="#a8551b" stroke-width=".16" opacity=".5"/>`;
+s+=`<path d="${dMaj}" fill="none" stroke="#a8551b" stroke-width=".34" opacity=".75"/>`;
+// graticule
+for(let k=0;k<=6;k++){const lat=S+k*.005,lng=W+k*.005;
+  s+=`<line x1="${MX}" x2="${MX+MS}" y1="${f2(Y(lat))}" y2="${f2(Y(lat))}" stroke="#13242e" stroke-width=".14" opacity=".35"/>`;
+  s+=`<line y1="${MY}" y2="${MY+MS}" x1="${f2(X(lng))}" x2="${f2(X(lng))}" stroke="#13242e" stroke-width=".14" opacity=".35"/>`}
+s+=`<polygon points="${pts(BATAS)}" fill="none" stroke="#fff" stroke-width="1.6" opacity=".7"/>`;
+s+=`<polygon points="${pts(BATAS)}" fill="none" stroke="#7a4d8c" stroke-width=".7" stroke-dasharray="4 1.6 .8 1.6"/>`;
+s+=`<path d="${pathUV(SUNGAI)}" fill="none" stroke="#3f8fc0" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>`;
+s+=`<text font-size="3.4" font-style="italic" class="halo" style="fill:#2d6f99" dy="-1.6"><textPath href="#riverlbl" startOffset="30%">Sungai</textPath></text>`;
+for(const k of ['setapak','tanah','cor','aspal']){const r=RS[k];for(const j of JALAN.filter(x=>x.k===k)){
+  if(r.cas)s+=`<path d="${pathUV(j.p)}" fill="none" stroke="#fff" stroke-width="${r.cas}" stroke-linejoin="round" stroke-linecap="round"/>`;
+  s+=`<path d="${pathUV(j.p)}" fill="none" stroke="${r.c}" stroke-width="${r.w}" stroke-linejoin="round" ${r.d?`stroke-dasharray="${r.d}" stroke-linecap="${r.cap||'butt'}"`:'stroke-linecap="round"'}/>`}}
+s+=`<text font-size="3.2" font-weight="600" class="halo" dy="-1.8"><textPath href="#roadlbl" startOffset="18%">${esc(JALAN[0].nama)}</textPath></text>`;
+// peaks
+for(const [u,v,h] of PEAKS){const x=XU(u),y=YV(v);s+=`<path d="M${f2(x)} ${f2(y-1.8)}l1.8 3h-3.6z" fill="#13242e"/><text x="${f2(x+2.6)}" y="${f2(y+1.1)}" font-size="3.2" font-weight="600" class="halo">${fmt(Math.round(h))}</text>`}
+// village name
+s+=`<text x="${f2(XU(.66))}" y="${f2(YV(.2))}" font-size="8" font-weight="800" class="halo" style="fill:#7a4d8c;stroke-width:1.6px" text-anchor="middle">${esc('Desa '+DESA.nama)}</text>`;
+// facilities
+for(const f of FAS)s+=facSym(f.jenis,X(f.lng),Y(f.lat));
+// destinations
+DEST.forEach((d,i)=>{const x=X(d.lng),y=Y(d.lat),[a,dx,dy]=LBL[d.id]||['start',5.2,1.4];
+  s+=`<text x="${f2(x+dx)}" y="${f2(y+dy)}" text-anchor="${a}" font-size="3.9" font-weight="800" class="halo" style="stroke-width:1.3px">${esc(d.nama)}</text>`;
+  s+=pin(i+1,x,y,COL[d.kat]);
+});
+s+=`</g>`;
+// frame + graticule labels
+s+=`<rect x="${MX}" y="${MY}" width="${MS}" height="${MS}" fill="none" stroke="#13242e" stroke-width=".6"/>`;
+s+=`<rect x="${MX-2.2}" y="${MY-2.2}" width="${MS+4.4}" height="${MS+4.4}" fill="none" stroke="#13242e" stroke-width=".25"/>`;
+const dms=(v,pos,neg)=>{const a=Math.abs(v),d=Math.floor(a+1e-9),m=Math.floor((a-d)*60+1e-9),sec=Math.round(((a-d)*60-m)*60);return `${d}°${String(m).padStart(2,'0')}′${String(sec).padStart(2,'0')}″ ${v<0?neg:pos}`};
+for(let k=1;k<=5;k++){const lat=S+k*.005,lng=W+k*.005,x=X(lng),y=Y(lat);
+  s+=`<text x="${f2(x)}" y="${MY-3.6}" font-size="2.6" text-anchor="middle" style="fill:#55646b">${dms(lng,'BT','BB')}</text>`;
+  s+=`<text x="${f2(x)}" y="${MY+MS+6.3}" font-size="2.6" text-anchor="middle" style="fill:#55646b">${dms(lng,'BT','BB')}</text>`;
+  s+=`<text transform="translate(${MX-3.8} ${f2(y)}) rotate(-90)" font-size="2.6" text-anchor="middle" style="fill:#55646b">${dms(lat,'LU','LS')}</text>`;
+  s+=`<text transform="translate(${MX+MS+5.6} ${f2(y)}) rotate(-90)" font-size="2.6" text-anchor="middle" style="fill:#55646b">${dms(lat,'LU','LS')}</text>`}
+// north arrow + scale (inside map, bottom left)
+const kmW=SPAN*111.32*Math.cos(Math.abs(S+SPAN/2)*Math.PI/180),mmPerM=MS/(kmW*1000),scale=Math.round(1000/mmPerM/50)*50;
+const bx=MX+6,by=MY+MS-30;
+s+=`<rect x="${bx}" y="${by}" width="86" height="24" rx="2" fill="#fff" opacity=".92"/>`;
+s+=`<g transform="translate(${bx+9} ${by+3})"><path d="M0 0 6 16 0 12.6-6 16z" fill="#13242e"/><path d="M0 0 0 12.6-6 16z" fill="#55646b"/><text x="0" y="20.4" text-anchor="middle" font-size="4" font-weight="800">U</text></g>`;
+const seg=[0,100,250,500],sx0=bx+22,sy0=by+11;
+for(let k=0;k<seg.length-1;k++)s+=`<rect x="${f2(sx0+seg[k]*mmPerM)}" y="${sy0}" width="${f2((seg[k+1]-seg[k])*mmPerM)}" height="2" fill="${k%2?'#fff':'#13242e'}" stroke="#13242e" stroke-width=".25"/>`;
+for(const m of seg)s+=`<text x="${f2(sx0+m*mmPerM)}" y="${sy0-1.4}" font-size="2.6" text-anchor="middle">${m}</text>`;
+s+=`<text x="${f2(sx0+500*mmPerM+2)}" y="${sy0+2}" font-size="2.6">m</text>`;
+s+=`<text x="${sx0}" y="${sy0+7.6}" font-size="2.8">Skala 1 : ${fmt(scale)} (cetak A2)</text>`;
+
+// ---- sidebar ----
+let y=MY+8;
+s+=`<text x="${SX}" y="${y}" font-size="6.4" font-weight="600" style="fill:#d6127e">Peta Wisata</text>`;y+=13;
+s+=`<text x="${SX}" y="${y}" font-size="13.5" font-weight="800" letter-spacing="-.3">Desa ${esc(DESA.nama)}</text>`;y+=7;
+s+=`<text x="${SX}" y="${y}" font-size="4" style="fill:#55646b">${esc(DESA.wilayah)}</text>`;y+=5.4;
+s+=`<text x="${SX}" y="${y}" font-size="3" style="fill:#d6127e">Semua titik dan nama tempat di peta ini masih data contoh.</text>`;y+=7;
+s+=`<line x1="${SX}" x2="${SX+SW}" y1="${y}" y2="${y}" stroke="#13242e" stroke-width=".4"/>`;y+=8;
+const head=(t)=>{s+=`<text x="${SX}" y="${y}" font-size="4.4" font-weight="800">${t}</text>`;y+=6};
+const half=SW/2;
+// legend: destinasi
+head('Legenda');
+s+=`<text x="${SX}" y="${y}" font-size="3.3" font-weight="600" style="fill:#55646b">Destinasi wisata</text>`;y+=5.4;
+Object.entries(KAT).forEach(([k,t],n)=>{const cx=SX+(n%2)*half,cy=y+Math.floor(n/2)*6.2;s+=pin('',cx+3,cy-1.1,COL[k],2.4)+`<text x="${cx+8}" y="${cy}" font-size="3.3">${esc(t.n)}</text>`});
+y+=Math.ceil(Object.keys(KAT).length/2)*6.2+2.4;
+s+=`<text x="${SX}" y="${y}" font-size="3.3" font-weight="600" style="fill:#55646b">Fasilitas umum</text>`;y+=5.4;
+Object.entries(FKAT).forEach(([k,n],i)=>{const cx=SX+(i%2)*half,cy=y+Math.floor(i/2)*6.2;s+=facSym(k,cx+3,cy-1.1,4.4)+`<text x="${cx+8}" y="${cy}" font-size="3.3">${esc(n)}</text>`});
+y+=Math.ceil(Object.keys(FKAT).length/2)*6.2+2.4;
+s+=`<text x="${SX}" y="${y}" font-size="3.3" font-weight="600" style="fill:#55646b">Jalan dan aksesibilitas</text>`;y+=5.4;
+const RL=[['aspal','Jalan aspal','mobil, bus kecil, motor'],['cor','Jalan cor beton','mobil kecil, motor'],['tanah','Jalan makadam / tanah','motor'],['setapak','Jalan setapak','jalan kaki']];
+for(const [k,n,a] of RL){s+=roadLine(k,SX,y-1.1,SX+10,y-1.1)+`<text x="${SX+13}" y="${y}" font-size="3.3">${n}</text><text x="${SX+SW}" y="${y}" font-size="3" text-anchor="end" style="fill:#55646b">${a}</text>`;y+=5.6}
+y+=1.6;
+s+=`<text x="${SX}" y="${y}" font-size="3.3" font-weight="600" style="fill:#55646b">Topografi dan batas</text>`;y+=5.4;
+const TL=[
+  [`<line x1="${SX}" x2="${SX+10}" y1="${y-1.1}" y2="${y-1.1}" stroke="#a8551b" stroke-width=".16"/>`,'Garis kontur, interval 25 m'],
+  [`<line x1="${SX}" x2="${SX+10}" y1="${y+4.5}" y2="${y+4.5}" stroke="#a8551b" stroke-width=".34"/>`,'Kontur indeks, tiap 100 m'],
+  [`<path d="M${SX+5} ${y+9.1}l1.8 3h-3.6z" fill="#13242e"/>`,'Titik puncak dan ketinggian (mdpl)'],
+  [`<line x1="${SX}" x2="${SX+10}" y1="${y+16.7}" y2="${y+16.7}" stroke="#3f8fc0" stroke-width="1.3" stroke-linecap="round"/>`,'Sungai'],
+  [`<line x1="${SX}" x2="${SX+10}" y1="${y+22.3}" y2="${y+22.3}" stroke="#7a4d8c" stroke-width=".7" stroke-dasharray="4 1.6 .8 1.6"/>`,'Batas desa']
+];
+TL.forEach(([g,t],n)=>{s+=g+`<text x="${SX+13}" y="${f2(y+n*5.6)}" font-size="3.3">${t}</text>`});
+y+=TL.length*5.6+1;
+s+=`<rect x="${SX}" y="${y}" width="${SW}" height="3.4" rx="1" fill="url(#rampg)" stroke="#c9c9bd" stroke-width=".2"/>`;y+=7;
+s+=`<text x="${SX}" y="${y}" font-size="2.8" style="fill:#55646b">350 mdpl</text><text x="${SX+SW/2}" y="${y}" font-size="2.8" text-anchor="middle" style="fill:#55646b">Warna relief menurut ketinggian</text><text x="${SX+SW}" y="${y}" font-size="2.8" text-anchor="end" style="fill:#55646b">950 mdpl</text>`;y+=7;
+s+=`<line x1="${SX}" x2="${SX+SW}" y1="${y}" y2="${y}" stroke="#13242e" stroke-width=".25"/>`;y+=8;
+// index of destinations
+head('Daftar destinasi');
+const balai=FAS.find(f=>f.jenis==='balai')||FAS[0];
+const km=(a,b)=>{const R=6371,r=Math.PI/180,dl=(b.lat-a.lat)*r,dg=(b.lng-a.lng)*r,x=Math.sin(dl/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
+DEST.forEach((d,i)=>{const [u,v]=uv(d.lat,d.lng),h=Math.round(H(u,v)/5)*5;
+  s+=pin(i+1,SX+3,y-1.3,COL[d.kat],2.9)+`<text x="${SX+8.5}" y="${y}" font-size="3.6" font-weight="600">${esc(d.nama)}</text><text x="${SX+SW}" y="${y}" font-size="3.1" text-anchor="end" style="fill:#55646b">${esc(KAT[d.kat].n)} · ±${fmt(h)} mdpl</text>`;
+  s+=`<text x="${SX+8.5}" y="${f2(y+4.6)}" font-size="3" style="fill:#55646b">${km(balai,d).toLocaleString('id-ID',{maximumFractionDigits:1,minimumFractionDigits:1})} km dari ${esc(balai.nama)} · ${esc(d.kendaraan)}</text>`;y+=11});
+// QR block, pinned to bottom of sidebar
+const qs=58,qx=SX,qy=MY+MS-qs,n=QR.length,cellq=qs/(n+8);
+s+=`<rect x="${qx}" y="${qy}" width="${qs}" height="${qs}" fill="#fff" stroke="#13242e" stroke-width=".3"/>`;
+let qd='';QR.forEach((row,r)=>{for(let c=0;c<row.length;c++)if(row[c]==='1')qd+=`M${f2(qx+(c+4)*cellq)} ${f2(qy+(r+4)*cellq)}h${f2(cellq+.02)}v${f2(cellq+.02)}h-${f2(cellq+.02)}z`});
+s+=`<path d="${qd}" fill="#13242e"/>`;
+const tx=qx+qs+6;
+s+=`<rect x="${tx-6}" y="${qy}" width="${SW-qs}" height="${qs}" fill="#d6127e"/>`;
+s+=`<text x="${tx}" y="${qy+15}" font-size="7" font-weight="800" style="fill:#fff">Scan untuk</text>`;
+s+=`<text x="${tx}" y="${qy+23.6}" font-size="7" font-weight="800" style="fill:#fff">peta interaktif</text>`;
+s+=`<text x="${tx}" y="${qy+33.4}" font-size="3.4" style="fill:#fff">Ketuk tiap titik untuk melihat foto,</text>`;
+s+=`<text x="${tx}" y="${qy+38.2}" font-size="3.4" style="fill:#fff">sejarah, dan petunjuk arah.</text>`;
+s+=`<text x="${tx}" y="${qy+51}" font-size="2.9" font-weight="600" style="fill:#fff">${URL_WEB}</text>`;
+// footer
+s+=`<text x="${MX}" y="${PH-5}" font-size="2.7" style="fill:#55646b">Sistem koordinat geografis WGS 84 · Interval kontur 25 m · Sumber: data contoh untuk prototipe; ganti dengan hasil survei desa · Disusun Desember 2026</text>`;
+s+=`<text x="${SX+SW}" y="${PH-5}" font-size="2.7" text-anchor="end" style="fill:#55646b">Skala batang tetap benar bila dicetak di ukuran lain</text>`;
+document.getElementById('sheet').innerHTML=s;
+document.title='Peta Cetak Desa '+DESA.nama;
+}
+</script>
+</body>
+</html>
