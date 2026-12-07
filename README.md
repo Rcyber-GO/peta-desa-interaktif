@@ -36,6 +36,7 @@ python3 tools/buat_qr.py         # buat ulang QR per destinasi (kalau ada destin
 
 Lalu commit dan push. Skrip lain:
 
+- `tools/buat_peta_cetak.py`: buat ulang layout peta cetak A2 (`peta-cetak/`). Lihat `peta-cetak/README.md`.
 - `tools/ambil_osm.py`: ambil ulang jalan dan sungai dari OpenStreetMap. Perlu kalau ada titik baru di luar area peta sekarang.
 - `tools/impor_sheet.py`: impor dari format Google Sheet asli tim. Hanya untuk impor ulang; hasilnya menimpa perubahan manual di CSV.
 

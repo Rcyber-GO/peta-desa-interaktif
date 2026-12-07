@@ -1,2 +1,4 @@
 openpyxl
 segno
+numpy
+pillow
