@@ -16,7 +16,7 @@ Tenggat: 9 Desember 2026
 ## Cara mengisi
 
 1. Buka `data/data-peta-laksana.xlsx` (atau `data/destinasi.csv` dan `data/fasilitas.csv`) di Excel atau Google Sheets.
-   Destinasi dan fasilitas sudah diisi dari sheet tim. Sel kuning dan kolom `catatan` menandai data yang belum ada atau perlu dicek.
+   Destinasi dan fasilitas sudah diisi dari sheet tim. Di xlsx, sel kuning dan kolom "Perlu dicek / dilengkapi" menandai data yang belum ada atau perlu dicek; tab Petunjuk berisi cara mengisi.
    `data/jalan.csv` masih berisi baris contoh: hapus lalu ganti dengan data asli.
 2. Koordinat: buka Google Maps, tekan lama di lokasi, lalu salin angka yang muncul.
    Angka pertama masuk ke kolom `lat`, angka kedua ke kolom `lng`. Contoh: `-7.29274, 110.10366`.
@@ -38,6 +38,8 @@ Lalu commit dan push. Skrip lain:
 
 - `tools/buat_peta_cetak.py`: buat ulang layout peta cetak A2 (`peta-cetak/`). Lihat `peta-cetak/README.md`.
 - `tools/ambil_osm.py`: ambil ulang jalan dan sungai dari OpenStreetMap. Perlu kalau ada titik baru di luar area peta sekarang.
+- `tools/buat_sheet_rapi.py`: buat ulang `data/data-peta-laksana.xlsx` (versi rapi untuk Google Sheet tim, dengan foto) dari CSV dan `foto/`.
+  Impor ke Google Sheets lewat File > Impor > Upload > Ganti spreadsheet.
 - `tools/impor_sheet.py`: impor dari format Google Sheet asli tim. Hanya untuk impor ulang; hasilnya menimpa perubahan manual di CSV.
 
 Kalau CSV disimpan dari Excel, pemisah titik koma dan koma desimal (`-7,10456`) tetap terbaca.
