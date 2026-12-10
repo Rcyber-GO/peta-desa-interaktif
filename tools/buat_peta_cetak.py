@@ -38,6 +38,20 @@ SX, SW = 290, 290                           # sidebar
 SC = 20000                                  # skala peta utama
 INK, MUTE, SEL = "#13242e", "#55646b", "#d6127e"
 f2 = lambda v: f"{v:.2f}"
+FK = {"balai": "Kantor desa", "penginapan": "Penginapan", "perpustakaan": "Perpustakaan / taman baca", "masjid": "Tempat ibadah",
+      "sekolah": "Sekolah", "sehat": "Layanan kesehatan", "pasar": "Pasar", "parkir": "Parkir", "toilet": "Toilet umum"}
+
+# Peta detail B: kelompok Kahuripan Kamojang (titik-titiknya hanya puluhan meter)
+B_ID = {"kelompok-tani-hutan-kth-gunung-kamojang", "kelompok-wanita-tani-kwt-rengganis-76", "kahuripan-kamojang"}
+B_SC, BX, BY, BW, BH = 1500, MX + 176, MY + 312, 84, 64
+LABEL_B = {  # (dx, dy, anchor[, lebar maks])
+    "kelompok-tani-hutan-kth-gunung-kamojang": (0, 8.5, "middle", 28),
+    "kelompok-wanita-tani-kwt-rengganis-76": (0, -8, "middle", 40),
+    "kahuripan-kamojang": (0, 7.5, "middle", 22),
+    "masjid": (0, 5.6, "middle"), "toilet": (0, 5.6, "middle"), "parkir": (3.2, 1, "start"),
+}
+FLABEL = {"Homestay Abil Shanum": (-7.6, .4, "end")}   # label fasilitas di peta utama
+FGESER = {"Homestay Abil Shanum": (-4.6, 0)}           # geser simbol yang tertutup pin destinasi
 ribu = lambda n: f"{n:,}".replace(",", ".")
 
 
@@ -409,41 +423,47 @@ def main():
 
     # ---- peta detail A: pusat desa (Dusun Bawah) ----
     pusat = [r for r in dest if punya_koordinat(r) and r["lat"] > -7.115] + ([balai] if balai else [])
-    A_SC, AX, AY, AW, AH = 5000, MX + 138, MY + 10, 116, 112
+    A_SC, AX, AY, AW, AH = 6000, MX + 138, MY + 10, 116, 112
     cl_la = [r["lat"] for r in pusat]; cl_lo = [r["lng"] for r in pusat]
-    PA = Proj((min(cl_la) + max(cl_la)) / 2, (min(cl_lo) + max(cl_lo)) / 2 - .00005, A_SC, AX + AW / 2, AY + 6 + (AH - 6) / 2)
+    PA = Proj((min(cl_la) + max(cl_la)) / 2, (min(cl_lo) + max(cl_lo)) / 2 + .0002, A_SC, AX + AW / 2, AY + 6 + (AH - 6) / 2)
     xs_ = [P(r["lat"], r["lng"])[0] for r in pusat]; ys_ = [P(r["lat"], r["lng"])[1] for r in pusat]
     bx0, by0, bx1, by1 = min(xs_) - 5, min(ys_) - 5, max(xs_) + 5, max(ys_) + 5
+    grupB = [d for d in dest if d["id"] in B_ID and punya_koordinat(d)]
+    fasB = [f for f in fas if "Kahuripan" in f["nama"] and punya_koordinat(f)]
+    semuaB = grupB + fasB
 
     # ---- titik destinasi di peta utama ----
-    GESER = {"kelompok-tani-hutan-kth-cikondang": (-1.9, 0), "produksi-pupuk-organik-geo-fert": (1.9, 0)}
+    GESER = {}
     LABEL = {  # (dx, dy, anchor)
         "geothermal-information-center": (5.5, 1.2, "start"),
         "kampung-sunda": (-5.2, 1.2, "end"),
         "tirta-anyar-kamojang": (-5.2, -2.5, "end"),
         "kawah-kamojang": (0, 8.2, "middle"),
         "kamojang-bersih-kasih": (-14, 3, "end"),
-        "kelompok-wanita-tani-kwt-rengganis-76": (14, -2, "start"),
         "kelompok-tani-hutan-kth-cikondang": (-16, 6, "end"),
-        "produksi-pupuk-organik-geo-fert": (14, 6, "start"),
+        "petik-strawberry-abil-shanum": (4.8, -3.6, "start"),
+        "pokja-pustaka-buana-kamojang": (-5.2, 1.4, "end"),
     }
     for f in fas:
-        if punya_koordinat(f) and f is not balai:
-            x, y = P(f["lat"], f["lng"]); s.append(fas_simbol(x, y, f["jenis"], 4))
-    FLABEL = {"Homestay Abil Shanum": (0, -3.4, "middle"), "POKJA Pustaka Buana Kamojang": (-3, 4.6, "end")}
+        if punya_koordinat(f) and f is not balai and f not in fasB:
+            x, y = P(f["lat"], f["lng"]); gx, gy = FGESER.get(f["nama"], (0, 0))
+            if gx or gy:
+                s.append(f'<path d="M{f2(x)} {f2(y)}L{f2(x + gx)} {f2(y + gy)}" stroke="{INK}" stroke-width=".25"/>')
+            s.append(fas_simbol(x + gx, y + gy, f["jenis"], 4))
     for f in fas:
         if f["nama"] in FLABEL and punya_koordinat(f):
             x, y = P(f["lat"], f["lng"]); dx, dy, a = FLABEL[f["nama"]]
-            s.append(teks(x + dx, y + dy, f["nama"], 2.7, False, INK, a, True))
+            for k2, b in enumerate(f["nama"].replace("Homestay ", "Homestay\n").split("\n")):
+                s.append(teks(x + dx, y + dy + k2 * 3, b, 2.7, False, INK, a, True))
     for d in dest:
-        if not punya_koordinat(d) or d in pusat:
+        if not punya_koordinat(d) or d in pusat or d in grupB:
             continue
         x0, y0 = P(d["lat"], d["lng"]); gx, gy = GESER.get(d["id"], (0, 0))
         if gx or gy:
             s.append(f'<circle cx="{f2(x0)}" cy="{f2(y0)}" r=".6" fill="{INK}"/>')
         s.append(label_dest(x0 + gx, y0 + gy, d, 3.4, LABEL.get(d["id"], (5.2, 1.2, "start"))))
     for d in dest:
-        if punya_koordinat(d) and d not in pusat:
+        if punya_koordinat(d) and d not in pusat and d not in grupB:
             x0, y0 = P(d["lat"], d["lng"]); gx, gy = GESER.get(d["id"], (0, 0))
             s.append(pin(x0 + gx, y0 + gy, d))
     # kelompok pusat desa: kotak "A" dan titik kecil
@@ -463,7 +483,7 @@ def main():
     ix, iy = PA(P.inv(MX, MY)[0], P.inv(MX, MY)[1])
     s.append(f'<image href="{relief_uri}" x="{f2(ix)}" y="{f2(iy)}" width="{f2(MW * k)}" height="{f2(MH * k)}" preserveAspectRatio="none" opacity=".75"/>')
     s.append(gambar_jalan(osm, PA))
-    LABEL_A = {"edukasi-bank-sampah-sangkan-amanah": (6, 1.2, "start"), "sukaenak-by-bu-nani-kerupuk-kulit-singkong": (6, 1.2, "start", 24),
+    LABEL_A = {"edukasi-bank-sampah-sangkan-amanah": (6, 1.2, "start"), "sukaenak-by-bu-nani-kerupuk-kulit-singkong": (-6, 1.2, "end", 30),
                "balebat-entertainment": (6, 1.2, "start"), "kopi-wanoja": (-6, 1.2, "end"),
                "kuliner-borondong-madu-rasa-putra": (-6, 1.2, "end")}
     GESER_A = {"kopi-wanoja": (-3.4, 0), "balebat-entertainment": (3.4, 0)}
@@ -491,6 +511,41 @@ def main():
              + teks(AX + 4 + 100 * mmpm + 1.5, AY + AH - 4.6, "100 m", 2.5))
     s.append('</g>')
     s.append(f'<rect x="{AX}" y="{AY}" width="{AW}" height="{AH}" rx="2" fill="none" stroke="{INK}" stroke-width=".4"/>')
+    # kelompok Kahuripan: kotak "B" dan titik kecil
+    if semuaB:
+        xb = [P(r["lat"], r["lng"])[0] for r in semuaB]; yb = [P(r["lat"], r["lng"])[1] for r in semuaB]
+        cx0, cy0, cx1, cy1 = min(xb) - 3, min(yb) - 3, max(xb) + 3, max(yb) + 3
+        s.append(f'<rect x="{f2(cx0)}" y="{f2(cy0)}" width="{f2(cx1 - cx0)}" height="{f2(cy1 - cy0)}" rx="1.5" fill="#fff" fill-opacity=".35" stroke="{INK}" stroke-width=".35" stroke-dasharray="1.5 1"/>')
+        for r in semuaB:
+            x, y = P(r["lat"], r["lng"])
+            s.append(f'<circle cx="{f2(x)}" cy="{f2(y)}" r=".9" fill="{KATEGORI[r["kategori"]][1] if r in dest else "#2a3a42"}" stroke="#fff" stroke-width=".25"/>')
+        s.append(f'<path d="M{f2(cx1)} {f2(cy0)}L{BX} {BY + 20}" stroke="{INK}" stroke-width=".3" stroke-dasharray="1.5 1" fill="none"/>')
+        s.append(f'<circle cx="{f2(cx1)}" cy="{f2(cy0)}" r="3" fill="{INK}"/>' + teks(cx1, cy0 + 1.15, "B", 3.4, True, "#fff", "middle"))
+        bla = [r["lat"] for r in semuaB]; blo = [r["lng"] for r in semuaB]
+        PB = Proj((min(bla) + max(bla)) / 2, (min(blo) + max(blo)) / 2, B_SC, BX + BW / 2, BY + 7 + (BH - 7) / 2)
+        s.append(f'<clipPath id="detailB"><rect x="{BX}" y="{BY}" width="{BW}" height="{BH}" rx="2"/></clipPath>')
+        s.append(f'<rect x="{BX + .6}" y="{BY + .8}" width="{BW}" height="{BH}" rx="2" fill="#000" opacity=".18"/>')
+        s.append(f'<g clip-path="url(#detailB)"><rect x="{BX}" y="{BY}" width="{BW}" height="{BH}" fill="#f7f5ec"/>')
+        k = SC / B_SC
+        ix, iy = PB(P.inv(MX, MY)[0], P.inv(MX, MY)[1])
+        s.append(f'<image href="{relief_uri}" x="{f2(ix)}" y="{f2(iy)}" width="{f2(MW * k)}" height="{f2(MH * k)}" preserveAspectRatio="none" opacity=".75"/>')
+        s.append(gambar_jalan(osm, PB))
+        for f in fasB:
+            x, y = PB(f["lat"], f["lng"]); dx, dy, a = LABEL_B.get(f["jenis"], (0, 6, "middle"))
+            s.append(fas_simbol(x, y, f["jenis"], 4.4) + teks(x + dx, y + dy, f["nama"].replace(" Kahuripan Kamojang", ""), 2.7, True, INK, a, True))
+        for d in grupB:
+            x0, y0 = PB(d["lat"], d["lng"])
+            s.append(label_dest(x0, y0, d, 3.2, LABEL_B.get(d["id"], (0, 7.5, "middle", 30)), jarak=0))
+        for d in grupB:
+            x0, y0 = PB(d["lat"], d["lng"]); s.append(pin(x0, y0, d, 3.6))
+        s.append(f'<rect x="{BX}" y="{BY}" width="{BW}" height="7" fill="{INK}"/>')
+        s.append(teks(BX + 3, BY + 5, "B  Kahuripan Kamojang", 3.4, True, "#fff"))
+        s.append(teks(BX + BW - 3, BY + 5, f"skala 1 : {ribu(B_SC)}", 2.8, False, "#fff", "end"))
+        mmpm = 1000 / B_SC
+        s.append(f'<rect x="{BX + 4}" y="{BY + BH - 6}" width="{f2(20 * mmpm)}" height="1.4" fill="{INK}"/>'
+                 + teks(BX + 4 + 20 * mmpm + 1.5, BY + BH - 4.6, "20 m", 2.5))
+        s.append('</g>')
+        s.append(f'<rect x="{BX}" y="{BY}" width="{BW}" height="{BH}" rx="2" fill="none" stroke="{INK}" stroke-width=".4"/>')
     s.append('</g>')  # akhir clip bidang peta
 
     # ---- bingkai, koordinat, skala ----
@@ -527,23 +582,23 @@ def main():
     s.append(teks(SX, MY + 36.5, f"{len(dest)} destinasi wisata: {ringkas}.", 3.4, False, INK))
     s.append(f'<line x1="{SX}" x2="{SX + SW}" y1="{MY + 41}" y2="{MY + 41}" stroke="{INK}" stroke-width=".4"/>')
     s.append(teks(SX, MY + 49, "Destinasi wisata", 5, True))
-    s.append(teks(SX + SW, MY + 49, "Pindai QR untuk foto, cerita, dan petunjuk arah", 3, False, MUTE, "end"))
-    cols, gap, ch = 4, 3, 46
+    s.append(teks(SX + SW, MY + 49, "Nomor sama dengan titik di peta", 3, False, MUTE, "end"))
+    cols, gap, ch = 4, 3, 29
+    rows = math.ceil(len(dest) / cols)
     cw = (SW - gap * (cols - 1)) / cols
     gy0 = MY + 53
     for i, d in enumerate(dest):
         cx = SX + (i % cols) * (cw + gap); cy = gy0 + (i // cols) * (ch + gap)
         warna = KATEGORI[d["kategori"]][1]
         s.append(f'<rect x="{f2(cx)}" y="{f2(cy)}" width="{f2(cw)}" height="{ch}" rx="2.5" fill="#fff" stroke="#d5d5ca" stroke-width=".3"/>')
-        s.append(pin(cx + 6.5, cy + 7.5, d, 4.2, badge=False))
-        s.append(teks(cx + 12.6, cy + 9.6, str(d["no"]), 6.4, True, warna))
-        qs = 25
-        s.append(qr_path(SITUS + "#" + d["id"], cx + cw - qs - 3, cy + 3.5, qs))
-        baris = bungkus(d["nama"], 3.7, cw - qs - 8.5, True)[:3]
+        s.append(pin(cx + 6.5, cy + 7.2, d, 4.2, badge=False))
+        s.append(teks(cx + 6.5, cy + 18.6, str(d["no"]), 6.4, True, warna, "middle"))
+        nx = cx + 13.5
+        baris = bungkus(d["nama"], 3.6, cw - (nx - cx) - 2.5, True)[:3]
         for k2, b in enumerate(baris):
-            s.append(teks(cx + 3, cy + 20 + k2 * 4.5, b, 3.7, True))
-        yy = max(cy + 20 + len(baris) * 4.5 + 1.2, cy + 3.5 + qs + 4.2)  # di bawah QR, lebar penuh
-        s.append(teks(cx + 3, yy, f"{KATEGORI[d['kategori']][0]} · {d.get('dusun', '')}", 2.8, True, warna))
+            s.append(teks(nx, cy + 6.4 + k2 * 4.3, b, 3.6, True))
+        yy = cy + 6.4 + len(baris) * 4.3 + .8
+        s.append(teks(nx, yy, f"{KATEGORI[d['kategori']][0]} · {d.get('dusun', '')}", 2.8, True, warna))
         if punya_koordinat(d):
             info = []
             if d.get("mdpl"): info.append(f"±{ribu(round(d['mdpl'] / 10) * 10)} mdpl")
@@ -552,10 +607,10 @@ def main():
                 dl, dg = (d["lat"] - balai["lat"]) * rr, (d["lng"] - balai["lng"]) * rr
                 x_ = math.sin(dl / 2) ** 2 + math.cos(balai["lat"] * rr) * math.cos(d["lat"] * rr) * math.sin(dg / 2) ** 2
                 info.append(f"{2 * R * math.asin(math.sqrt(x_)):.1f} km dari kantor desa".replace(".", ","))
-            s.append(teks(cx + 3, yy + 4.2, " · ".join(info), 2.8, False, MUTE))
+            s.append(teks(nx, yy + 4, " · ".join(info), 2.8, False, MUTE))
         else:
-            s.append(teks(cx + 3, yy + 4.2, "Titik belum dipetakan", 2.8, False, MUTE, miring=True))
-    ly = gy0 + 4 * ch + 3 * gap + 7
+            s.append(teks(nx, yy + 4, "Titik belum dipetakan", 2.8, False, MUTE, miring=True))
+    ly = gy0 + rows * ch + (rows - 1) * gap + 9
     s.append(f'<line x1="{SX}" x2="{SX + SW}" y1="{ly - 3}" y2="{ly - 3}" stroke="{INK}" stroke-width=".25"/>')
     s.append(teks(SX, ly + 4, "Legenda", 5, True))
     c1, c2, c3 = SX, SX + 98, SX + 196
@@ -566,9 +621,7 @@ def main():
         s.append(f'<circle cx="{c1 + 2.4}" cy="{f2(y_ - 1.1)}" r="2.2" fill="{col}" stroke="#fff" stroke-width=".4"/>' + teks(c1 + 7, y_, nm, 3.2))
     y_ = yy + 5.6 + 4 * 5.4 + 3
     s.append(teks(c1, y_, "Fasilitas umum", 3, True, MUTE))
-    FK = {"balai": "Kantor desa", "penginapan": "Penginapan", "perpustakaan": "Perpustakaan / taman baca", "masjid": "Tempat ibadah",
-          "sekolah": "Sekolah", "sehat": "Layanan kesehatan", "pasar": "Pasar", "parkir": "Parkir", "toilet": "Toilet umum"}
-    for n, j in enumerate(dict.fromkeys(f["jenis"] for f in fas)):
+    for n, j in enumerate(dict.fromkeys(f["jenis"] for f in fas if punya_koordinat(f))):
         y2 = y_ + 5.6 + n * 5.4
         s.append(fas_simbol(c1 + 2.4, y2 - 1.1, j, 4) + teks(c1 + 7, y2, FK.get(j, j), 3.2))
     s.append(teks(c2, yy, "Jalan dan perairan", 3, True, MUTE))
@@ -587,7 +640,7 @@ def main():
     TL = [(f'<line x1="{c3}" x2="{c3 + 9}" y1="Y" y2="Y" stroke="#a8551b" stroke-width=".15"/>', "Garis kontur, interval 50 m"),
           (f'<line x1="{c3}" x2="{c3 + 9}" y1="Y" y2="Y" stroke="#a8551b" stroke-width=".35"/>', "Kontur indeks, tiap 250 m"),
           (f'<line x1="{c3}" x2="{c3 + 9}" y1="Y" y2="Y" stroke="#7a1050" stroke-width=".5" stroke-dasharray="3 2"/>', "Area peta (bukan batas resmi desa)"),
-          (f'<rect x="{c3}" y="YR" width="9" height="3" rx=".8" fill="#e8e8e0" stroke="{INK}" stroke-width=".35" stroke-dasharray="1.5 1"/>', "Lihat peta detail A")]
+          (f'<rect x="{c3}" y="YR" width="9" height="3" rx=".8" fill="#e8e8e0" stroke="{INK}" stroke-width=".35" stroke-dasharray="1.5 1"/>', "Lihat peta detail A dan B")]
     for n, (g, nm) in enumerate(TL):
         y2 = yy + 5.6 + n * 5.4
         s.append(g.replace("YR", f2(y2 - 2.6)).replace("Y", f2(y2 - 1.1)) + teks(c3 + 12, y2, nm, 3.2))

@@ -12,12 +12,13 @@ OpenStreetMap, relief dan kontur dari data ketinggian (Terrain Tiles, SRTM) yang
 Isi lembar:
 
 - Peta utama skala 1 : 20.000, utara di atas, relief + kontur 50 m, jalan, sungai, dan titik destinasi bergambar ikon.
-- Peta detail A skala 1 : 5.000 untuk pusat desa (Dusun Bawah), karena titik-titiknya terlalu rapat di peta utama.
-- Kartu 16 destinasi, masing-masing dengan QR ke halaman destinasinya di website.
-- QR besar ke peta interaktif.
+- Peta detail A skala 1 : 6.000 untuk pusat desa (Dusun Bawah), karena titik-titiknya terlalu rapat di peta utama.
+- Peta detail B skala 1 : 1.500 untuk kelompok Kahuripan Kamojang (KTH Gunung Kamojang, KWT Rengganis 76,
+  Kahuripan Kamojang, musala, toilet, parkir), yang jaraknya hanya puluhan meter. Isi kelompok ini diatur di `B_ID`.
+- Daftar semua destinasi (nomor sama dengan titik di peta), tanpa QR per destinasi.
+- Satu QR besar ke peta interaktif.
 
-Destinasi yang titiknya belum ada (Pencak Silat Gadjah Putih, Pemeliharaan Domba Adu, KTH Gunung Kamojang)
-tetap punya kartu dan QR, tapi belum muncul di peta.
+Destinasi yang titiknya belum ada tetap masuk daftar dengan keterangan "Titik belum dipetakan".
 
 ## Membuat ulang setelah data berubah
 
@@ -27,7 +28,7 @@ python3 tools/buat_peta_cetak.py    # tulis ulang layout-peta-cetak.html
 ```
 
 Lalu buka `layout-peta-cetak.html` di Chrome, Cetak > Simpan sebagai PDF (ukuran kertas otomatis A2 mendatar,
-centang "Grafis latar belakang"). Letak label nama destinasi diatur di `LABEL`, `LABEL_A`, dan `FLABEL` dalam skrip;
+centang "Grafis latar belakang"). Letak label nama destinasi diatur di `LABEL`, `LABEL_A`, `LABEL_B`, dan `FLABEL` dalam skrip;
 kalau ada destinasi baru, periksa pratinjau dan geser labelnya bila bertabrakan.
 
 ## Saat mencetak
@@ -35,7 +36,7 @@ kalau ada destinasi baru, periksa pratinjau dan geser labelnya bila bertabrakan.
 - Cetak tanpa skala ulang ("Actual size" / 100%) supaya keterangan "Skala 1 : 20.000" tetap benar.
   Kalau dicetak di ukuran lain (A1, A0, banner), pakai skala batang di pojok kiri bawah.
 - Bahan yang disarankan untuk dipasang di luar: albatros atau vinyl dengan laminasi doff, supaya tidak silau.
-- Scan QR dari hasil cetak percobaan sebelum mencetak final.
+- Scan QR utama dari hasil cetak percobaan sebelum mencetak final.
 
 ## Referensi dari klien
 
