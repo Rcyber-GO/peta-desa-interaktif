@@ -12,7 +12,6 @@ Tenggat: 9 Desember 2026
 | `data/` | Tabel data yang diisi tim: destinasi, fasilitas, jalan |
 | `foto/` | Foto tiap destinasi |
 | `peta-cetak/` | File QGIS dan hasil ekspor peta cetak (PDF/PNG) |
-| `qr/` | Gambar QR code untuk peta cetak dan papan destinasi |
 
 ## Cara mengisi
 
@@ -32,7 +31,6 @@ jalankan skrip di folder `tools/` (butuh Python 3, sekali pasang: `pip3 install 
 
 ```bash
 python3 tools/perbarui_peta.py   # salin data CSV ke index.html, ambil ketinggian titik baru
-python3 tools/buat_qr.py         # buat ulang QR per destinasi (kalau ada destinasi baru atau nama berubah)
 ```
 
 Lalu commit dan push. Skrip lain:
@@ -52,7 +50,6 @@ Lalu commit dan push. Skrip lain:
 # File > Download > Microsoft Excel (.xlsx) di Google Sheets, lalu:
 python3 tools/impor_sheet.py sheet-tim.xlsx /tmp/impor   # bandingkan dulu dengan data/, lalu salin CSV-nya
 python3 tools/perbarui_peta.py
-python3 tools/buat_qr.py
 ```
 
 Foto yang ditempel di sheet tidak ikut otomatis: simpan ke `foto/` dengan nama sesuai kolom `foto` di CSV.
@@ -66,10 +63,7 @@ area bisa diganti dengan batas tersebut.
 
 ## QR code
 
-- `qr/qr-peta-desa.png` / `.svg`: QR ke halaman utama peta.
-- `qr/destinasi/`: satu QR per destinasi (PNG untuk cetak, SVG untuk desain). Tiap QR langsung membuka halaman destinasi itu.
-- `qr/qr-destinasi.pdf`: lembar A4 berisi semua QR, siap cetak. Sumbernya `qr/qr-destinasi.html`.
-- Alamat QR memakai nama destinasi (contoh `#kawah-kamojang`). Kalau nama destinasi diubah, QR-nya harus dibuat ulang.
+Hanya ada satu QR, yaitu QR ke halaman utama peta di peta cetak. QR itu dibuat langsung oleh `tools/buat_peta_cetak.py`.
 
 ## Pilihan isian
 
