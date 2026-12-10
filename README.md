@@ -40,7 +40,21 @@ Lalu commit dan push. Skrip lain:
 - `tools/ambil_osm.py`: ambil ulang jalan dan sungai dari OpenStreetMap. Perlu kalau ada titik baru di luar area peta sekarang.
 - `tools/buat_sheet_rapi.py`: buat ulang `data/data-peta-laksana.xlsx` (versi rapi untuk Google Sheet tim, dengan foto) dari CSV dan `foto/`.
   Impor ke Google Sheets lewat File > Impor > Upload > Ganti spreadsheet.
-- `tools/impor_sheet.py`: impor dari format Google Sheet asli tim. Hanya untuk impor ulang; hasilnya menimpa perubahan manual di CSV.
+- `tools/impor_sheet.py`: impor dari Google Sheet asli tim (kolom Cluster, Titik Koordinat, Akses Jalan, Jam buka, Tiket,
+  Kondisi Permukaan Jalan, dst.). Hasilnya menimpa CSV, jadi keputusan per baris (destinasi atau fasilitas, kategori,
+  ikon, perbaikan nama, catatan) disimpan di `ATUR` dan `IKON` dalam skrip itu, bukan di CSV. Baris baru di sheet
+  yang belum ada di `ATUR` otomatis jadi destinasi dan diberi catatan untuk dicek.
+
+## Memperbarui dari Google Sheet tim
+
+```bash
+# File > Download > Microsoft Excel (.xlsx) di Google Sheets, lalu:
+python3 tools/impor_sheet.py sheet-tim.xlsx /tmp/impor   # bandingkan dulu dengan data/, lalu salin CSV-nya
+python3 tools/perbarui_peta.py
+python3 tools/buat_qr.py
+```
+
+Foto yang ditempel di sheet tidak ikut otomatis: simpan ke `foto/` dengan nama sesuai kolom `foto` di CSV.
 
 Kalau CSV disimpan dari Excel, pemisah titik koma dan koma desimal (`-7,10456`) tetap terbaca.
 
@@ -59,7 +73,8 @@ area bisa diganti dengan batas tersebut.
 ## Pilihan isian
 
 - `kategori` destinasi: `alam`, `budaya`, `ekraf`, `seni` (mengikuti cluster di sheet tim)
-- `ikon` destinasi (gambar di penanda peta): `daur-ulang`, `kuliner`, `gamelan`, `silat`, `kopi`, `biji-kopi`, `domba`, `edukasi`, `rumah-adat`, `air`, `hutan`, `kawah`, `tani`, `pupuk`
+- `ikon` destinasi (gambar di penanda peta): `daur-ulang`, `kuliner`, `gamelan`, `silat`, `kopi`, `biji-kopi`, `domba`, `edukasi`, `rumah-adat`, `air`, `hutan`, `kawah`, `tani`, `pupuk`, `stroberi`, `makam`
 - `jenis` fasilitas: `balai`, `masjid`, `sekolah`, `sehat`, `pasar`, `parkir`, `toilet`, `penginapan`, `perpustakaan`
 - Destinasi = tempat atau kegiatan yang didatangi wisatawan. Fasilitas umum = layanan pendukung (kantor desa, penginapan, ibadah, parkir, toilet, dll.)
-- `kondisi` jalan: `aspal`, `cor`, `tanah`, `setapak`
+- Kolom `akses_jalan` (cara ke lokasi) dan `kondisi_jalan` (permukaan jalan) di destinasi diisi teks bebas dari sheet tim.
+- `kondisi` di `data/jalan.csv`: `aspal`, `cor`, `tanah`, `setapak`

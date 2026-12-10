@@ -137,7 +137,7 @@ for i, r in enumerate(dest, 1):
     rangkum = ("Belum ada: " + ", ".join(kurang) + "." if kurang else "") + ("\n" + cat if cat and kurang else cat)
     kurang_semua.append((r["nama"], kurang))
     data.append([i, r["nama"], r.get("dusun", ""), KATEGORI[r["kategori"]][0], koordinat(r), link_peta(r), "",
-                 r.get("deskripsi", ""), r.get("kondisi_jalan", ""), r.get("kendaraan", ""), r.get("jam_buka", ""),
+                 r.get("deskripsi", ""), "\n".join(x for x in (r.get("akses_jalan", ""), r.get("kondisi_jalan", "")) if x), r.get("kendaraan", ""), r.get("jam_buka", ""),
                  r.get("tiket", ""), "", rangkum])
 tabel(ws, K_DEST, data)
 

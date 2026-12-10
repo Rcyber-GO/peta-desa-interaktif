@@ -12,7 +12,7 @@ SITUS = "https://rcyber-go.github.io/peta-desa-interaktif/"
 KATEGORI = {"alam": ("Alam", "#2f7d4f"), "budaya": ("Budaya", "#b5452a"),
             "ekraf": ("Ekonomi kreatif", "#a87508"), "seni": ("Seni", "#7b3f99")}
 IKON = ["daur-ulang", "kuliner", "gamelan", "silat", "kopi", "biji-kopi", "domba", "edukasi",
-        "rumah-adat", "air", "hutan", "kawah", "tani", "pupuk"]
+        "rumah-adat", "air", "hutan", "kawah", "tani", "pupuk", "stroberi", "makam"]
 JENIS_FASILITAS = ["balai", "penginapan", "perpustakaan", "masjid", "sekolah", "sehat", "pasar", "parkir", "toilet"]
 
 

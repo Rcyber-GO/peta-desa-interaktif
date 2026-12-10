@@ -123,7 +123,7 @@ def main():
         dest_js.append(
             f" {{id:{J(id_)},nama:{J(nama)},kat:{J(r['kategori'])},ikon:{J(r['ikon'])},"
             f"lat:{J(r['lat'])},lng:{J(r['lng'])},mdpl:{J(h)},\n"
-            f"  lokasi:{J(lokasi)},jalan:{J(r.get('kondisi_jalan', ''))},kendaraan:{J(r.get('kendaraan', ''))},"
+            f"  lokasi:{J(lokasi)},akses:{J(r.get('akses_jalan', ''))},jalan:{J(r.get('kondisi_jalan', ''))},kendaraan:{J(r.get('kendaraan', ''))},"
             f"jam:{J(r.get('jam_buka', ''))},tiket:{J(r.get('tiket', ''))},foto:{J('foto/' + r['foto'] if r.get('foto') else '')},\n"
             f"  ket:{J(paragraf)},\n  sejarah:[],src:{J(sumber)}}}")
 
@@ -131,8 +131,10 @@ def main():
     for r in fas:
         if r["jenis"] not in JENIS_FASILITAS:
             peringatan.append(f"{r['nama']}: jenis fasilitas '{r['jenis']}' tidak dikenal.")
+        foto = slug(r["nama"]) + ".jpg"
+        foto = "foto/" + foto if os.path.exists(os.path.join(ROOT, "foto", foto)) else ""
         fas_js.append(f" {{nama:{J(r['nama'])},jenis:{J(r['jenis'])},lat:{J(r['lat'])},lng:{J(r['lng'])},"
-                      f"ket:{J(r.get('ringkasan') or 'Keterangan belum ada')},src:'tim'}}")
+                      f"ket:{J(r.get('ringkasan') or 'Keterangan belum ada')},foto:{J(foto)},src:'tim'}}")
 
     ar = area([DESA] + titik)
     osm = potong_osm(json.load(open(os.path.join(DATA, "osm-jalan-sungai.json"))), ar)
@@ -145,8 +147,10 @@ def main():
         todo.append("Titik GPS: " + ", ".join(tanpa_titik))
     if kosong("deskripsi"):
         todo.append("Deskripsi: " + ", ".join(kosong("deskripsi")))
-    if any(kosong(k) for k in ("kondisi_jalan", "kendaraan", "jam_buka", "tiket")):
-        todo.append("Akses jalan, kendaraan, jam buka, dan tiket tiap destinasi")
+    for kol, label in (("akses_jalan", "Akses jalan"), ("jam_buka", "Jam buka"), ("tiket", "Tiket"),
+                       ("kondisi_jalan", "Kondisi permukaan jalan")):
+        if kosong(kol):
+            todo.append(f"{label}: " + ("semua destinasi" if len(kosong(kol)) == len(dest) else ", ".join(kosong(kol))))
     tanpa_foto = [r["nama"] for r in dest if not (r.get("foto") and os.path.exists(os.path.join(ROOT, "foto", r["foto"])))]
     if tanpa_foto:
         todo.append("Foto tiap destinasi" if len(tanpa_foto) == len(dest) else "Foto: " + ", ".join(tanpa_foto))
@@ -155,7 +159,7 @@ def main():
     belum = [v for k, v in lain.items() if k not in {r["jenis"] for r in fas}]
     if belum:
         todo.append("Fasilitas umum lain: " + ", ".join(belum))
-    todo.append("Batas wilayah desa dan kondisi permukaan jalan")
+    todo.append("Garis batas desa untuk peta (dari peta desa atau tracing di QGIS)")
 
     blok = (f"{MULAI}: dibuat oleh tools/perbarui_peta.py dari folder data/. Jangan diedit manual. --- */\n"
             f"const DEST=[\n{(',' + chr(10)).join(dest_js)}\n];\n"
