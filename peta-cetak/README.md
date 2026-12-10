@@ -37,8 +37,8 @@ yang digeser karena terlalu rapat diatur di `GESER`. Kalau ada destinasi baru, p
 
 ## Saat mencetak
 
-- Cetak tanpa skala ulang ("Actual size" / 100%) supaya keterangan "Skala 1 : 20.000" tetap benar.
-  Kalau dicetak di ukuran lain (A1, A0, banner), pakai skala batang di pojok kiri bawah.
+- Cetak tanpa skala ulang ("Actual size" / 100%) supaya skala yang tertulis di tiap panel tetap benar.
+  Kalau dicetak di ukuran lain (A1, A0, banner), pakai skala batang di tiap panel.
 - Bahan yang disarankan untuk dipasang di luar: albatros atau vinyl dengan laminasi doff, supaya tidak silau.
 - Scan QR utama dari hasil cetak percobaan sebelum mencetak final.
 
