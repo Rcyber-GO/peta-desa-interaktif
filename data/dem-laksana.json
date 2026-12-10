@@ -1,8 +1,8 @@
 {
  "z": 14,
  "px0": 3352320,
- "py0": 2179840,
- "w": 1024,
- "h": 1280,
+ "py0": 2179584,
+ "w": 1280,
+ "h": 1536,
  "sumber": "Terrain Tiles (Mapzen, AWS Open Data), terrarium z14; nilai = ketinggian dalam desimeter"
 }

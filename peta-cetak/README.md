@@ -11,14 +11,18 @@ OpenStreetMap, relief dan kontur dari data ketinggian (Terrain Tiles, SRTM) yang
 
 Isi lembar:
 
-- Peta utama skala 1 : 20.000, utara di atas, relief + kontur 50 m, jalan, sungai, dan titik destinasi bergambar ikon.
-- Peta detail A skala 1 : 6.000 untuk pusat desa (Dusun Bawah), karena titik-titiknya terlalu rapat di peta utama.
-- Peta detail B skala 1 : 1.500 untuk kelompok Kahuripan Kamojang (KTH Gunung Kamojang, KWT Rengganis 76,
-  Kahuripan Kamojang, musala, toilet, parkir), yang jaraknya hanya puluhan meter. Isi kelompok ini diatur di `B_ID`.
-- Daftar semua destinasi (nomor sama dengan titik di peta), tanpa QR per destinasi.
+- Peta kecil seluruh wilayah (sekitar 1 : 60.000) untuk orientasi, dengan kotak letak panel A dan B.
+- Panel A, Dusun Bawah / pusat desa, skala 1 : 5.000.
+- Panel B, Kamojang, skala 1 : 8.000.
+- Di panel A dan B, setiap destinasi tampil dengan ikon dan nomornya, dan setiap fasilitas umum tampil dengan simbol
+  dan namanya. Simbol yang terlalu rapat (misalnya kelompok Kahuripan Kamojang) digeser sedikit, dan letak tepatnya
+  ditandai titik kecil dengan garis penunjuk.
+- Daftar destinasi dan fasilitas di samping. Huruf di kanan tiap baris menunjukkan panel tempat titik itu berada.
 - Satu QR besar ke peta interaktif.
 
-Destinasi yang titiknya belum ada tetap masuk daftar dengan keterangan "Titik belum dipetakan".
+Destinasi atau fasilitas yang belum punya koordinat tetap masuk daftar dengan keterangan "belum dipetakan".
+Saat ini Puskesmas Kecamatan Ibun, SDN Cibeet 1, dan MTs & MA Al Hidayah masih belum dipetakan. Isi kolom `lat` dan `lng`-nya
+di `data/fasilitas.csv`, lalu buat ulang petanya.
 
 ## Membuat ulang setelah data berubah
 
@@ -28,8 +32,8 @@ python3 tools/buat_peta_cetak.py    # tulis ulang layout-peta-cetak.html
 ```
 
 Lalu buka `layout-peta-cetak.html` di Chrome, Cetak > Simpan sebagai PDF (ukuran kertas otomatis A2 mendatar,
-centang "Grafis latar belakang"). Letak label nama destinasi diatur di `LABEL`, `LABEL_A`, `LABEL_B`, dan `FLABEL` dalam skrip;
-kalau ada destinasi baru, periksa pratinjau dan geser labelnya bila bertabrakan.
+centang "Grafis latar belakang"). Panel diatur di `PANEL` (skala, ukuran, dan aturan titik mana masuk panel mana). Letak label diatur di `LABEL`, dan simbol
+yang digeser karena terlalu rapat diatur di `GESER`. Kalau ada destinasi baru, periksa pratinjau dan geser labelnya bila bertabrakan.
 
 ## Saat mencetak
 
