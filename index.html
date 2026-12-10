@@ -60,6 +60,9 @@ ol,ul{list-style:none;margin:0;padding:0}
 button.fac{width:100%;border:0;background:none;color:inherit;font:inherit;text-align:left;border-radius:10px;cursor:pointer}
 button.fac:hover{background:var(--soft)}button.fac:disabled{cursor:default;background:none}
 .sq{flex:none;width:24px;height:24px;border-radius:6px;background:var(--fac);display:grid;place-items:center;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
+/* Catatan internal tim: tersembunyi, tampil kalau alamat diberi ?catatan */
+.tim{display:none}
+body.mode-tim .tim:not([hidden]){display:block}
 .callout{font-size:14px;margin:8px 0 0;padding:10px 12px;border-radius:10px;border:1px solid color-mix(in srgb,var(--warn) 40%,transparent);background:color-mix(in srgb,var(--warn) 9%,transparent)}
 .legend{border:1px solid var(--line);border-radius:12px;padding:6px 12px 10px;background:var(--soft)}
 .lrow{display:flex;align-items:center;gap:10px;min-height:40px;cursor:pointer;font-size:15px;border-radius:6px}
@@ -135,7 +138,7 @@ h1{font-size:28px}
 <header>
   <h1 id="judul">Peta Wisata Desa Laksana</h1>
   <p class="sub" id="wilayah">Kecamatan Ibun, Kabupaten Bandung, Jawa Barat</p>
-  <p class="sample">Data dari survei tim desa wisata. Sebagian titik, foto, dan keterangan masih dilengkapi.</p>
+  <p class="sample tim">Data dari survei tim desa wisata. Sebagian titik, foto, dan keterangan masih dilengkapi.</p>
   <div class="seg grp" id="grp" role="group" aria-label="Tampilkan kelompok">
     <button type="button" data-g="semua" aria-pressed="true">Semua<small id="nSemua"></small></button>
     <button type="button" data-g="dest" aria-pressed="false">Destinasi wisata<small id="nDest"></small></button>
@@ -153,11 +156,11 @@ h1{font-size:28px}
     <div id="gFas">
       <h2>Fasilitas umum</h2>
       <ul id="flist"></ul>
-      <p class="callout" id="fasnote" hidden></p>
+      <p class="callout tim" id="fasnote" hidden></p>
     </div>
     <h2>Tentang desa</h2>
     <dl class="facts" id="profil"></dl>
-    <p class="callout">Sejarah dan asal nama Desa Laksana belum ada di sumber daring. Halaman sejarah di website desa masih kosong, jadi perlu wawancara dengan perangkat desa atau sesepuh.</p>
+    <p class="callout tim">Sejarah dan asal nama Desa Laksana belum ada di sumber daring. Halaman sejarah di website desa masih kosong, jadi perlu wawancara dengan perangkat desa atau sesepuh.</p>
     <h2>Legenda dan lapisan peta</h2>
     <div class="legend" id="legend"></div>
     <h2>Peta dasar</h2>
@@ -167,7 +170,7 @@ h1{font-size:28px}
       <button type="button" data-b="sat" aria-pressed="false">Satelit</button>
     </div>
     <p class="note" id="tilenote">Topografi menampilkan garis kontur dan relief asli. Ketuk peta untuk melihat ketinggian titik itu.</p>
-    <details>
+    <details class="tim">
       <summary>Yang masih perlu disurvei</summary>
       <ul class="todo" id="todo"></ul>
     </details>
@@ -299,9 +302,9 @@ const DEST=[
 const FAS=[
  {nama:"Kantor Desa Laksana",jenis:"balai",lat:-7.104569,lng:107.770777,ket:"Pelayanan publik, pusat informasi wisata, dan GOR desa. Senin–Jumat 08.00–16.00",foto:"foto/kantor-desa-laksana.jpg",src:'tim'},
  {nama:"Homestay Abil Shanum",jenis:"penginapan",lat:-7.147303,lng:107.787322,ket:"3 kamar tidur, 2 kamar mandi dalam, dapur outdoor, Wi-Fi, karaoke",foto:"foto/homestay-abil-shanum.jpg",src:'tim'},
- {nama:"Musala Kahuripan Kamojang",jenis:"masjid",lat:-7.151819,lng:107.790161,ket:"Keterangan belum ada",foto:"",src:'tim'},
- {nama:"Parkir Kahuripan Kamojang",jenis:"parkir",lat:-7.151861,lng:107.790381,ket:"Keterangan belum ada",foto:"",src:'tim'},
- {nama:"Toilet Kahuripan Kamojang",jenis:"toilet",lat:-7.151853,lng:107.790314,ket:"Keterangan belum ada",foto:"",src:'tim'},
+ {nama:"Musala Kahuripan Kamojang",jenis:"masjid",lat:-7.151819,lng:107.790161,ket:"",foto:"",src:'tim'},
+ {nama:"Parkir Kahuripan Kamojang",jenis:"parkir",lat:-7.151861,lng:107.790381,ket:"",foto:"",src:'tim'},
+ {nama:"Toilet Kahuripan Kamojang",jenis:"toilet",lat:-7.151853,lng:107.790314,ket:"",foto:"",src:'tim'},
  {nama:"Puskesmas Kecamatan Ibun",jenis:"sehat",lat:null,lng:null,ket:"Pemeriksaan umum dan gigi, MTBS, PONED/KIA, farmasi, laboratorium",foto:"",src:'tim'},
  {nama:"SDN Cibeet 1",jenis:"sekolah",lat:null,lng:null,ket:"Sekolah dasar negeri",foto:"",src:'tim'},
  {nama:"MTs & MA Al Hidayah",jenis:"sekolah",lat:null,lng:null,ket:"Madrasah Tsanawiyah dan Madrasah Aliyah",foto:"",src:'tim'}
@@ -317,6 +320,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const $=id=>document.getElementById(id);
 const fmt=(n,d=0)=>n.toLocaleString('id-ID',{maximumFractionDigits:d,minimumFractionDigits:d});
 const has=d=>d.lat!=null&&d.lng!=null;
+const TIM=/[?&]catatan\b/.test(location.search);if(TIM)document.body.classList.add('mode-tim');
 const mdplTxt=h=>h==null?'':`±${fmt(Math.round(h/10)*10)} mdpl`;
 const srcLink=k=>SRC[k].u?`<a href="${esc(SRC[k].u)}" target="_blank" rel="noopener">${esc(SRC[k].t)}</a>`:esc(SRC[k].t);
 $('judul').textContent='Peta Wisata Desa '+DESA.nama;
@@ -411,7 +415,7 @@ const ikon=(k,s=18)=>`<svg width="${s}" height="${s}" viewBox="0 0 16 16" fill="
 const glyph=(j,s=14)=>`<svg width="${s}" height="${s}" viewBox="0 0 16 16" fill="#fff" aria-hidden="true">${GLY[j]||''}</svg>`;
 grp('fas');
 const fasMk=FAS.map(f=>has(f)?L.marker([f.lat,f.lng],{title:f.nama,icon:L.divIcon({className:'',html:`<div class="sq">${glyph(f.jenis)}</div>`,iconSize:[24,24],iconAnchor:[12,12]})})
-  .bindPopup(`${f.foto?`<img class="pfoto" src="${esc(f.foto)}" alt="Foto ${esc(f.nama)}" onerror="this.remove()">`:''}<b>${esc(f.nama)}</b><br>${esc(FKAT[f.jenis]||'')}<br><small>${esc(f.ket)}</small>`,{minWidth:220}).addTo(LY.fas):null);
+  .bindPopup(`${f.foto?`<img class="pfoto" src="${esc(f.foto)}" alt="Foto ${esc(f.nama)}" onerror="this.remove()">`:''}<b>${esc(f.nama)}</b><br>${esc(FKAT[f.jenis]||'')}${f.ket?`<br><small>${esc(f.ket)}</small>`:''}`,{minWidth:220}).addTo(LY.fas):null);
 {const FLAIN={masjid:'tempat ibadah',sekolah:'sekolah',sehat:'layanan kesehatan',pasar:'pasar',parkir:'parkir',toilet:'toilet umum'};
  const bl=Object.keys(FLAIN).filter(j=>!FAS.some(f=>f.jenis===j)).map(j=>FLAIN[j]),tt=FAS.filter(f=>!has(f)).length;
  const t=(bl.length?bl.join(', ').replace(/^./,c=>c.toUpperCase())+' belum tercatat di data tim. ':'')+(tt?tt+' fasilitas belum punya titik lokasi.':'');
@@ -443,7 +447,7 @@ function renderList(){
   const rows=DEST.map((d,i)=>[d,i]).filter(([d])=>!q||(d.nama+' '+(d.alias||'')+' '+KAT[d.kat].n+' '+d.lokasi).toLowerCase().includes(q));
   $('dlist').innerHTML=rows.length?rows.map(([d,i])=>`<li><button class="item" type="button" data-i="${i}">${badge(d,i)}<span><b>${esc(d.nama)}</b><small>${esc(KAT[d.kat].n)}${has(d)?(d.mdpl?' · '+esc(mdplTxt(d.mdpl)):''):' · <em>lokasi belum dipetakan</em>'}</small></span></button></li>`).join(''):'<li class="empty">Tidak ada destinasi yang cocok.</li>';
   const frows=FAS.map((f,i)=>[f,i]).filter(([f])=>!q||(f.nama+' '+(FKAT[f.jenis]||'')+' '+f.ket).toLowerCase().includes(q));
-  $('flist').innerHTML=frows.length?frows.map(([f,i])=>`<li><button class="fac" type="button" data-f="${i}"${has(f)?'':' disabled'}><span class="sq">${glyph(f.jenis)}</span><span><b>${esc(f.nama)}</b><small>${esc(FKAT[f.jenis]||'')} · ${esc(f.ket)}${has(f)?'':' · lokasi belum dipetakan'}</small></span></button></li>`).join(''):'<li class="empty">Tidak ada fasilitas yang cocok.</li>';
+  $('flist').innerHTML=frows.length?frows.map(([f,i])=>`<li><button class="fac" type="button" data-f="${i}"${has(f)?'':' disabled'}><span class="sq">${glyph(f.jenis)}</span><span><b>${esc(f.nama)}</b><small>${[FKAT[f.jenis],f.ket||(TIM?'Keterangan belum ada':''),has(f)?'':'lokasi belum dipetakan'].filter(Boolean).map(esc).join(' · ')}</small></span></button></li>`).join(''):'<li class="empty">Tidak ada fasilitas yang cocok.</li>';
 }
 $('flist').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;const m=fasMk[+b.dataset.f];if(!m)return;if(!map.hasLayer(LY.fas))toggle('fas',true);map.flyTo(m.getLatLng(),17,{duration:.6});m.openPopup()});
 $('q').addEventListener('input',renderList);
@@ -461,7 +465,7 @@ const LEG=[
   {k:'desa_lbl',l:'Nama desa',s:`<svg width="36" height="14" aria-hidden="true"><circle cx="18" cy="7" r="5" fill="#7a1050" stroke="#fff" stroke-width="2"/></svg>`}
 ];
 $('legend').innerHTML=LEG.map(r=>`<label class="lrow"><input type="checkbox" data-k="${r.k}" checked>${r.s}<span>${r.l}</span></label>${r.keys?`<div class="keys">${r.keys}</div>`:''}`).join('')+
-  '<p class="note">Jalan dan sungai dari OpenStreetMap; kondisi permukaannya belum disurvei. Batas desa belum tersedia.</p>';
+  `<p class="note">Jalan dan sungai dari OpenStreetMap${TIM?'; kondisi permukaannya belum disurvei. Batas desa belum tersedia':''}.</p>`;
 function toggle(k,on){on?LY[k].addTo(map):map.removeLayer(LY[k]);const c=document.querySelector(`[data-k="${k}"]`);if(c)c.checked=on}
 $('legend').addEventListener('change',e=>{const k=e.target.dataset.k;if(k)toggle(k,e.target.checked)});
 
@@ -481,7 +485,7 @@ $('grp').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b
 // ---- detail destinasi ----
 let cur=-1;
 const setOn=(i,on)=>{const m=destMk[i];m&&m.getElement()?.firstElementChild?.classList.toggle('on',on)};
-const fact=(k,v,w)=>`<div${w?' class="w"':''}><dt>${esc(k)}</dt>${v?`<dd>${esc(v)}</dd>`:'<dd class="na">Belum ada data</dd>'}</div>`;
+const fact=(k,v,w)=>!v&&!TIM?'':`<div${w?' class="w"':''}><dt>${esc(k)}</dt>${v?`<dd>${esc(v)}</dd>`:'<dd class="na">Belum ada data</dd>'}</div>`;
 function openDest(i,fromHash){
   const d=DEST[i];if(!d)return;
   if(cur>=0)setOn(cur,false);
@@ -490,7 +494,7 @@ function openDest(i,fromHash){
   const asal=FAS.find(f=>f.jenis==='balai'&&has(f))||DESA;
   const jarak=has(d)?`${fmt(km(asal,d),1)} km`:'';
   $('vdetail').innerHTML=`<button class="back" type="button" id="back">← Kembali ke daftar</button>
-  <figure class="photo" style="background:${c}"><span class="big">${ikon(d.ikon,76)}</span><small>${i+1} · Foto belum tersedia</small>${d.foto?`<img src="${esc(d.foto)}" alt="Foto ${esc(d.nama)}" onload="this.parentNode.classList.add('ada');if(this.naturalHeight>this.naturalWidth)this.classList.add('tegak')" onerror="this.remove()">`:''}</figure>
+  <figure class="photo" style="background:${c}"><span class="big">${ikon(d.ikon,76)}</span><small>${TIM?(i+1)+' · Foto belum tersedia':''}</small>${d.foto?`<img src="${esc(d.foto)}" alt="Foto ${esc(d.nama)}" onload="this.parentNode.classList.add('ada');if(this.naturalHeight>this.naturalWidth)this.classList.add('tegak')" onerror="this.remove()">`:''}</figure>
   <p class="kat" style="color:${c}">${esc(KAT[d.kat].n)}</p>
   <h2 class="dtitle">${esc(d.nama)}</h2>
   ${d.alias?`<p class="sub">${esc(d.alias)}</p>`:''}
@@ -504,10 +508,10 @@ function openDest(i,fromHash){
     ${fact('Akses jalan',d.akses,1)}
     ${fact('Kondisi jalan',d.jalan,1)}
   </dl>
-  <h3>Tentang</h3>
-  <div class="story">${d.ket.length?d.ket.map(p=>`<p>${esc(p)}</p>`).join(''):'<p class="na">Deskripsi belum ada.</p>'}</div>
-  <h3>Sejarah</h3>
-  <div class="story">${d.sejarah.length?d.sejarah.map(p=>`<p>${esc(p)}</p>`).join(''):`<p class="na">Belum ada data sejarah.${d.tanya?' Pertanyaan untuk wawancara: '+esc(d.tanya):''}</p>`}</div>
+  ${d.ket.length||TIM?`<h3>Tentang</h3>
+  <div class="story">${d.ket.length?d.ket.map(p=>`<p>${esc(p)}</p>`).join(''):'<p class="na">Deskripsi belum ada.</p>'}</div>`:''}
+  ${d.sejarah.length||TIM?`<h3>Sejarah</h3>
+  <div class="story">${d.sejarah.length?d.sejarah.map(p=>`<p>${esc(p)}</p>`).join(''):`<p class="na">Belum ada data sejarah.${d.tanya?' Pertanyaan untuk wawancara: '+esc(d.tanya):''}</p>`}</div>`:''}
   ${has(d)?`<a class="go" href="https://www.google.com/maps/dir/?api=1&destination=${d.lat},${d.lng}" target="_blank" rel="noopener">Petunjuk arah di Google Maps</a>`:''}
   <p class="dsrc">Sumber: ${d.src.map(srcLink).join(' · ')}</p>
   <div class="pn"><button type="button" data-go="${(i-1+n)%n}">← ${esc(DEST[(i-1+n)%n].nama)}</button><button type="button" data-go="${(i+1)%n}">${esc(DEST[(i+1)%n].nama)} →</button></div>`;

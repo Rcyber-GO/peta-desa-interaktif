@@ -134,7 +134,7 @@ def main():
         foto = slug(r["nama"]) + ".jpg"
         foto = "foto/" + foto if os.path.exists(os.path.join(ROOT, "foto", foto)) else ""
         fas_js.append(f" {{nama:{J(r['nama'])},jenis:{J(r['jenis'])},lat:{J(r['lat'])},lng:{J(r['lng'])},"
-                      f"ket:{J(r.get('ringkasan') or 'Keterangan belum ada')},foto:{J(foto)},src:'tim'}}")
+                      f"ket:{J(r.get('ringkasan') or '')},foto:{J(foto)},src:'tim'}}")
 
     ar = area([DESA] + titik)
     osm = potong_osm(json.load(open(os.path.join(DATA, "osm-jalan-sungai.json"))), ar)
