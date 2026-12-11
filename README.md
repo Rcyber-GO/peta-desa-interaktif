@@ -11,7 +11,7 @@ Tenggat: 9 Desember 2026
 | `index.html` | Website peta interaktif (jangan dipindah) |
 | `data/` | Tabel data yang diisi tim: destinasi, fasilitas, jalan |
 | `foto/` | Foto tiap destinasi |
-| `peta-cetak/` | File QGIS dan hasil ekspor peta cetak (PDF/PNG) |
+| `peta-cetak/` | Peta cetak A2: layout HTML, PDF siap cetak, dan pratinjau PNG |
 
 ## Cara mengisi
 
