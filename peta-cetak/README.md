@@ -41,14 +41,3 @@ yang digeser karena terlalu rapat diatur di `GESER`. Kalau ada destinasi baru, p
   Kalau dicetak di ukuran lain (A1, A0, banner), pakai skala batang di tiap panel.
 - Bahan yang disarankan untuk dipasang di luar: albatros atau vinyl dengan laminasi doff, supaya tidak silau.
 - Scan QR utama dari hasil cetak percobaan sebelum mencetak final.
-
-## Referensi dari klien
-
-`referensi/papan-peta-lama-klien.jpg`: foto papan peta Desa Wisata Laksana yang lama (kerja sama Telkom University).
-Dipakai sebagai acuan desain peta cetak:
-
-- Wilayah desa digambar sebagai satu bentuk memanjang mengikuti jalan utama Majalaya sampai Samarang (Garut).
-- Arah peta di papan terbalik (Garut di atas, Majalaya di bawah). Peta cetak baru sebaiknya tetap utara di atas, dengan panah utara yang jelas.
-- Tiap destinasi memakai ikon gambar dalam lingkaran, dan di daftar samping ada QR per destinasi.
-- Beberapa destinasi di papan belum ada di data tim: Kamojang Hill Bridge, Bumi Perkemahan Rasamala, Kawasan Food Court,
-  Curug Madi, Kawasan Pengkayaan Tanaman, Kamojang Bike Park, Palawija Pass. Perlu dicek apakah masih aktif.
