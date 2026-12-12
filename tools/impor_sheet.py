@@ -62,7 +62,8 @@ for r in ws.iter_rows(min_row=3, values_only=True):
         continue
     r = list(r) + [None] * 18
     cl = [n for n, v in zip(["alam", "budaya", "ekraf", "seni"], r[2:6]) if v]
-    teks = lambda v: re.sub(r"\s+", " ", str(v)).strip() if v else ""
+    # "-" atau "-." di sheet berarti belum ada / tidak berlaku: dikosongkan supaya tidak tampil di web
+    teks = lambda v: "" if not v or re.fullmatch(r"[\s\-–.]*", str(v)) else re.sub(r"\s+", " ", str(v)).strip()
     rows.append(dict(nama=r[1].strip(), dusun=dusun, cluster=cl,
                      koord=r[6] or r[9], fasum=r[8], info=r[10] or "",
                      akses=teks(r[11]), kendaraan=teks(r[12]), jam=teks(r[13]), tiket=teks(r[14]),
@@ -107,9 +108,9 @@ ATUR = {
  "Makam Pahlawan Tak Dikenal": dict(tipe="D", kat="budaya",
      catatan="Cluster belum dicentang; diusulkan Budaya (situs sejarah)."),
  "Geothermal Coffee Processing": dict(tipe="D", kat="ekraf",
-     catatan="Cluster belum dicentang; diusulkan Ekraf. Deskripsi, akses, dan foto belum ada."),
+     catatan="Cluster belum dicentang; diusulkan Ekraf."),
  "Kahuripan Kamojang": dict(tipe="D", kat="ekraf",
-     catatan="Cluster belum dicentang; diusulkan Ekraf (KASIH, KTH Gunung Kamojang, dan KWT beroperasi bersama Kahuripan Kamojang). Deskripsi, akses, dan foto belum ada."),
+     catatan="Cluster belum dicentang; diusulkan Ekraf (KASIH, KTH Gunung Kamojang, dan KWT beroperasi bersama Kahuripan Kamojang)."),
  "Musala": dict(tipe="F", jenis="masjid", nama="Musala Kahuripan Kamojang",
      catatan="Di sheet hanya 'Musala', tercatat setelah Kahuripan Kamojang dan titiknya di area itu: nama dilengkapi."),
  "parkir": dict(tipe="F", jenis="parkir", nama="Parkir Kahuripan Kamojang",
