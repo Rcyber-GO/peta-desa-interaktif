@@ -9,7 +9,7 @@ Tenggat: 9 Desember 2026
 | Folder / file | Isinya |
 |---|---|
 | `index.html` | Website peta interaktif (jangan dipindah) |
-| `data/` | Tabel data yang diisi tim: destinasi, fasilitas, jalan |
+| `data/` | Data peta: destinasi, fasilitas, jalan dan sungai (OpenStreetMap), ketinggian |
 | `foto/` | Foto tiap destinasi |
 | `peta-cetak/` | Peta cetak A2: layout HTML, PDF siap cetak, dan pratinjau PNG |
 
@@ -17,7 +17,6 @@ Tenggat: 9 Desember 2026
 
 1. Buka `data/data-peta-laksana.xlsx` (atau `data/destinasi.csv` dan `data/fasilitas.csv`) di Excel atau Google Sheets.
    Destinasi dan fasilitas sudah diisi dari sheet tim. Di xlsx, sel kuning dan kolom "Perlu dicek / dilengkapi" menandai data yang belum ada atau perlu dicek; tab Petunjuk berisi cara mengisi.
-   `data/jalan.csv` masih berisi baris contoh: hapus lalu ganti dengan data asli.
 2. Koordinat: buka Google Maps, tekan lama di lokasi, lalu salin angka yang muncul.
    Angka pertama masuk ke kolom `lat`, angka kedua ke kolom `lng`. Contoh: `-7.29274, 110.10366`.
 3. Foto: simpan di folder `foto/`, beri nama sesuai kolom `foto` di `destinasi.csv`
@@ -72,4 +71,3 @@ Hanya ada satu QR, yaitu QR ke halaman utama peta di peta cetak. QR itu dibuat l
 - `jenis` fasilitas: `balai`, `masjid`, `sekolah`, `sehat`, `pasar`, `parkir`, `toilet`, `penginapan`, `perpustakaan`
 - Destinasi = tempat atau kegiatan yang didatangi wisatawan. Fasilitas umum = layanan pendukung (kantor desa, penginapan, ibadah, parkir, toilet, dll.)
 - Kolom `akses_jalan` (cara ke lokasi) dan `kondisi_jalan` (permukaan jalan) di destinasi diisi teks bebas dari sheet tim.
-- `kondisi` di `data/jalan.csv`: `aspal`, `cor`, `tanah`, `setapak`
