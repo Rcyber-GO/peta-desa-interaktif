@@ -1,7 +1,7 @@
 # Peta Wisata Desa: folder kerja
 
-Website: https://rcyber-go.github.io/peta-desa-interaktif/
-Versi tim (dengan catatan data yang masih kurang dan daftar "Yang masih perlu disurvei"): https://rcyber-go.github.io/peta-desa-interaktif/?catatan
+Website: https://www.wisatalaksana.web.id/
+Versi tim (dengan catatan data yang masih kurang dan daftar "Yang masih perlu disurvei"): https://www.wisatalaksana.web.id/?catatan
 Tenggat: 9 Desember 2026
 
 ## Isi folder

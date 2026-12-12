@@ -6,7 +6,7 @@ import unicodedata
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "data")
-SITUS = "https://rcyber-go.github.io/peta-desa-interaktif/"
+SITUS = "https://www.wisatalaksana.web.id/"
 
 # Pilihan isian yang dikenali peta (lihat README.md)
 KATEGORI = {"alam": ("Alam", "#2f7d4f"), "budaya": ("Budaya", "#b5452a"),
